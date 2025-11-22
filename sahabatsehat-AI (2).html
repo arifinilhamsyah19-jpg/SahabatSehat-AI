@@ -1,0 +1,2519 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SahabatSehat AI - Sistem Skrining Gejala Akurat</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Segoe+UI:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary: #0078D4;
+            --primary-dark: #106EBE;
+            --secondary: #107C10;
+            --danger: #D13438;
+            --warning: #FFB900;
+            --light: #FAF9F8;
+            --dark: #323130;
+            --gray: #605E5C;
+            --light-gray: #F3F2F1;
+            --accent: #6264A7;
+        }
+        
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        body {
+            background-color: #F3F2F1;
+            color: var(--dark);
+            line-height: 1.6;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 15px;
+        }
+        
+        header {
+            background-color: white;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+        }
+        
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+        }
+        
+        .logo {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .logo img {
+            height: 32px;
+        }
+        
+        .logo-text {
+            font-size: 1.25rem;
+            font-weight: 600;
+            color: var(--primary);
+        }
+        
+        .nav-links {
+            display: flex;
+            gap: 25px;
+        }
+        
+        .nav-links a {
+            text-decoration: none;
+            color: var(--dark);
+            font-weight: 400;
+            transition: color 0.2s;
+            padding: 8px 12px;
+            border-radius: 4px;
+        }
+        
+        .nav-links a:hover {
+            background-color: var(--light-gray);
+            color: var(--primary);
+        }
+        
+        .auth-buttons {
+            display: flex;
+            gap: 8px;
+        }
+        
+        .btn {
+            padding: 8px 16px;
+            border-radius: 4px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.875rem;
+        }
+        
+        .btn-outline {
+            background: transparent;
+            border: 1px solid var(--primary);
+            color: var(--primary);
+        }
+        
+        .btn-outline:hover {
+            background-color: #F0F6FF;
+        }
+        
+        .btn-primary {
+            background: var(--primary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background: var(--primary-dark);
+        }
+        
+        .btn-success {
+            background: var(--secondary);
+            color: white;
+        }
+        
+        .btn-danger {
+            background: var(--danger);
+            color: white;
+        }
+        
+        .modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.5);
+            z-index: 2000;
+            justify-content: center;
+            align-items: center;
+        }
+        
+        .modal-content {
+            background: white;
+            border-radius: 8px;
+            width: 90%;
+            max-width: 500px;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.2);
+            animation: modalFadeIn 0.3s;
+        }
+        
+        @keyframes modalFadeIn {
+            from { opacity: 0; transform: translateY(-20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .modal-header {
+            padding: 20px;
+            border-bottom: 1px solid #E1DFDD;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .modal-header h3 {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .close-modal {
+            background: none;
+            border: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--gray);
+        }
+        
+        .modal-body {
+            padding: 20px;
+        }
+        
+        .modal-footer {
+            padding: 20px;
+            border-top: 1px solid #E1DFDD;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+        }
+        
+        .hero {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: white;
+            padding: 80px 0;
+            text-align: center;
+        }
+        
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+        
+        .hero p {
+            font-size: 1.2rem;
+            max-width: 700px;
+            margin: 0 auto 30px;
+            font-weight: 400;
+        }
+        
+        .hero-buttons {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+        }
+        
+        .btn-light {
+            background: white;
+            color: var(--primary);
+        }
+        
+        .btn-light:hover {
+            background: #F3F2F1;
+        }
+        
+        .features {
+            padding: 80px 0;
+            background-color: white;
+        }
+        
+        .section-title {
+            text-align: center;
+            margin-bottom: 50px;
+        }
+        
+        .section-title h2 {
+            font-size: 2rem;
+            color: var(--dark);
+            margin-bottom: 15px;
+            font-weight: 600;
+        }
+        
+        .section-title p {
+            color: var(--gray);
+            max-width: 700px;
+            margin: 0 auto;
+            font-weight: 400;
+        }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 30px;
+        }
+        
+        .feature-card {
+            background: var(--light);
+            border-radius: 8px;
+            padding: 30px;
+            text-align: center;
+            transition: transform 0.2s, box-shadow 0.2s;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E1DFDD;
+        }
+        
+        .feature-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .feature-icon {
+            font-size: 2.5rem;
+            color: var(--primary);
+            margin-bottom: 20px;
+        }
+        
+        .feature-card h3 {
+            margin-bottom: 15px;
+            color: var(--dark);
+            font-weight: 600;
+        }
+        
+        .screening {
+            padding: 80px 0;
+            background-color: #F3F2F1;
+        }
+        
+        .screening-container {
+            display: flex;
+            gap: 40px;
+            align-items: flex-start;
+        }
+        
+        .screening-form {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E1DFDD;
+        }
+        
+        .screening-result {
+            flex: 1;
+            background: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E1DFDD;
+            max-height: 600px;
+            overflow-y: auto;
+        }
+        
+        .form-group {
+            margin-bottom: 20px;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 10px 12px;
+            border: 1px solid #E1DFDD;
+            border-radius: 4px;
+            font-size: 1rem;
+            transition: border-color 0.2s;
+        }
+        
+        .form-control:focus {
+            border-color: var(--primary);
+            outline: none;
+            box-shadow: 0 0 0 2px rgba(0, 120, 212, 0.2);
+        }
+        
+        .textarea-control {
+            min-height: 120px;
+            resize: vertical;
+        }
+        
+        .symptom-suggestions {
+            border: 1px solid #E1DFDD;
+            border-radius: 4px;
+            max-height: 150px;
+            overflow-y: auto;
+            margin-top: 5px;
+            display: none;
+            position: absolute;
+            background: white;
+            width: 100%;
+            z-index: 10;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
+        }
+        
+        .symptom-item {
+            padding: 8px 12px;
+            cursor: pointer;
+            border-bottom: 1px solid #eee;
+        }
+        
+        .symptom-item:hover {
+            background-color: #F0F6FF;
+        }
+        
+        .risk-level {
+            padding: 10px 15px;
+            border-radius: 4px;
+            color: white;
+            font-weight: 500;
+            display: inline-block;
+            margin-bottom: 20px;
+        }
+        
+        .risk-low {
+            background-color: var(--secondary);
+        }
+        
+        .risk-medium {
+            background-color: var(--warning);
+        }
+        
+        .risk-high {
+            background-color: var(--danger);
+        }
+        
+        .referral-info {
+            background: #EFF6FC;
+            padding: 20px;
+            border-radius: 6px;
+            margin-top: 20px;
+            border-left: 4px solid var(--primary);
+        }
+        
+        .queue-number {
+            font-size: 1.5rem;
+            font-weight: 600;
+            color: var(--primary);
+            text-align: center;
+            margin: 20px 0;
+        }
+        
+        .disease-item {
+            margin-bottom: 15px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid #E1DFDD;
+        }
+        
+        .disease-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .disease-match {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .progress-bar {
+            height: 8px;
+            background-color: #E1DFDD;
+            border-radius: 4px;
+            margin: 5px 0;
+            overflow: hidden;
+        }
+        
+        .progress-fill {
+            height: 100%;
+            background-color: var(--primary);
+            border-radius: 4px;
+        }
+        
+        footer {
+            background: var(--dark);
+            color: white;
+            padding: 60px 0 20px;
+        }
+        
+        .footer-content {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 40px;
+            margin-bottom: 40px;
+        }
+        
+        .footer-column h3 {
+            margin-bottom: 20px;
+            font-size: 1.2rem;
+            font-weight: 600;
+        }
+        
+        .footer-links {
+            list-style: none;
+        }
+        
+        .footer-links li {
+            margin-bottom: 10px;
+        }
+        
+        .footer-links a {
+            color: #D2D0CE;
+            text-decoration: none;
+            transition: color 0.2s;
+        }
+        
+        .footer-links a:hover {
+            color: white;
+        }
+        
+        .copyright {
+            text-align: center;
+            padding-top: 20px;
+            border-top: 1px solid #484644;
+            color: #D2D0CE;
+        }
+        
+        @media (max-width: 768px) {
+            .screening-container {
+                flex-direction: column;
+            }
+            
+            .hero-buttons {
+                flex-direction: column;
+                align-items: center;
+            }
+            
+            .nav-links {
+                display: none;
+            }
+            
+            .hero h1 {
+                font-size: 2rem;
+            }
+        }
+        
+        .loader {
+            border: 5px solid #F3F2F1;
+            border-top: 5px solid var(--primary);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin: 20px auto;
+        }
+        
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .emergency-alert {
+            background: #FEF7F7;
+            border-left: 4px solid var(--danger);
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 4px;
+        }
+        
+        .confidence-badge {
+            display: inline-block;
+            padding: 3px 8px;
+            border-radius: 12px;
+            font-size: 0.8rem;
+            margin-left: 10px;
+        }
+        
+        .confidence-high {
+            background: #DFF6DD;
+            color: #107C10;
+        }
+        
+        .confidence-medium {
+            background: #FFF4CE;
+            color: #817400;
+        }
+        
+        .confidence-low {
+            background: #FDE7E9;
+            color: #A4262C;
+        }
+        
+        .symptom-tag {
+            display: inline-block;
+            background: #F3F2F1;
+            padding: 4px 8px;
+            border-radius: 4px;
+            margin: 2px;
+            font-size: 0.85rem;
+        }
+        
+        .matched-symptom {
+            background: #E1F5FD;
+            color: #024D7A;
+        }
+        
+        .tab-container {
+            margin-top: 20px;
+        }
+        
+        .tabs {
+            display: flex;
+            border-bottom: 1px solid #E1DFDD;
+        }
+        
+        .tab {
+            padding: 10px 20px;
+            cursor: pointer;
+            border-bottom: 3px solid transparent;
+            transition: all 0.2s;
+        }
+        
+        .tab.active {
+            border-bottom: 3px solid var(--primary);
+            color: var(--primary);
+            font-weight: 500;
+        }
+        
+        .tab:hover:not(.active) {
+            background-color: #F3F2F1;
+        }
+        
+        .tab-content {
+            display: none;
+            padding: 20px 0;
+        }
+        
+        .tab-content.active {
+            display: block;
+        }
+        
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .user-avatar {
+            width: 32px;
+            height: 32px;
+            border-radius: 50%;
+            background-color: var(--primary);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+        }
+        
+        .history-item {
+            padding: 15px;
+            border: 1px solid #E1DFDD;
+            border-radius: 4px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+        
+        .history-item:hover {
+            background-color: #F3F2F1;
+        }
+        
+        .history-date {
+            font-size: 0.8rem;
+            color: var(--gray);
+        }
+        
+        .facility-item {
+            margin-bottom: 15px;
+            padding: 15px;
+            border: 1px solid #E1DFDD;
+            border-radius: 5px;
+            background: white;
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        
+        .facility-item:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+        }
+        
+        .facility-name {
+            font-weight: 600;
+            color: var(--dark);
+        }
+        
+        .facility-type {
+            font-size: 0.9rem;
+            color: var(--gray);
+        }
+        
+        .facility-address {
+            font-size: 0.9rem;
+            margin: 5px 0;
+        }
+
+        .about {
+            padding: 80px 0;
+            background-color: white;
+        }
+
+        .services {
+            padding: 80px 0;
+            background-color: #F3F2F1;
+        }
+
+        .services-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-top: 40px;
+        }
+
+        .service-card {
+            background: white;
+            border-radius: 8px;
+            padding: 25px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            border: 1px solid #E1DFDD;
+            text-align: center;
+        }
+
+        .service-icon {
+            font-size: 2rem;
+            color: var(--primary);
+            margin-bottom: 15px;
+        }
+
+        .queue-info {
+            margin-top: 10px;
+            padding: 8px;
+            background: #F3F2F1;
+            border-radius: 4px;
+        }
+
+        .wait-time {
+            font-size: 0.9rem;
+            color: var(--gray);
+            margin-top: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- Header -->
+    <header>
+        <div class="container">
+            <div class="navbar">
+                <div class="logo">
+                    <i class="fas fa-heartbeat" style="color: var(--primary); font-size: 1.75rem;"></i>
+                    <div class="logo-text">SahabatSehat AI</div>
+                </div>
+                <div class="nav-links">
+                    <a href="#" onclick="scrollToTop()">Beranda</a>
+                    <a href="#services" onclick="scrollToServices()">Layanan</a>
+                    <a href="#screening" onclick="scrollToScreening()">Skrining</a>
+                    <a href="#about" onclick="scrollToAbout()">Tentang</a>
+                </div>
+                <div class="auth-buttons" id="authButtons">
+                    <button class="btn btn-outline" onclick="openLoginModal()">Masuk</button>
+                    <button class="btn btn-primary" onclick="openRegisterModal()">Daftar</button>
+                </div>
+                <div class="user-info hidden" id="userInfo">
+                    <div class="user-avatar" id="userAvatar">U</div>
+                    <span id="userName">Pengguna</span>
+                    <button class="btn btn-outline" onclick="logout()">Keluar</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Login Modal -->
+    <div class="modal" id="loginModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Masuk ke Akun</h3>
+                <button class="close-modal" onclick="closeLoginModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="loginForm">
+                    <div class="form-group">
+                        <label for="loginEmail">Email</label>
+                        <input type="email" id="loginEmail" class="form-control" placeholder="Masukkan email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="loginPassword">Kata Sandi</label>
+                        <input type="password" id="loginPassword" class="form-control" placeholder="Masukkan kata sandi" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeLoginModal()">Batal</button>
+                <button class="btn btn-primary" onclick="login()">Masuk</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Register Modal -->
+    <div class="modal" id="registerModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Daftar Akun Baru</h3>
+                <button class="close-modal" onclick="closeRegisterModal()">&times;</button>
+            </div>
+            <div class="modal-body">
+                <form id="registerForm">
+                    <div class="form-group">
+                        <label for="registerName">Nama Lengkap</label>
+                        <input type="text" id="registerName" class="form-control" placeholder="Masukkan nama lengkap" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerEmail">Email</label>
+                        <input type="email" id="registerEmail" class="form-control" placeholder="Masukkan email" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerPassword">Kata Sandi</label>
+                        <input type="password" id="registerPassword" class="form-control" placeholder="Masukkan kata sandi" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="registerConfirmPassword">Konfirmasi Kata Sandi</label>
+                        <input type="password" id="registerConfirmPassword" class="form-control" placeholder="Konfirmasi kata sandi" required>
+                    </div>
+                </form>
+            </div>
+            <div class="modal-footer">
+                <button class="btn btn-outline" onclick="closeRegisterModal()">Batal</button>
+                <button class="btn btn-primary" onclick="register()">Daftar</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Hero Section -->
+    <section class="hero">
+        <div class="container">
+            <h1>Asisten Kesehatan Virtual untuk Seluruh Indonesia</h1>
+            <p>Dengan teknologi AI canggih, SahabatSehat AI memberikan diagnosis awal yang lebih akurat berdasarkan gejala yang Anda rasakan.</p>
+            <div class="hero-buttons">
+                <button class="btn btn-light" onclick="scrollToScreening()">
+                    <i class="fas fa-stethoscope"></i> Cek Gejala Sekarang
+                </button>
+                <button class="btn btn-outline" style="color: white; border-color: white;" onclick="scrollToServices()">
+                    <i class="fas fa-info-circle"></i> Pelajari Lebih Lanjut
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Services Section -->
+    <section class="services" id="services">
+        <div class="container">
+            <div class="section-title">
+                <h2>Layanan Kami</h2>
+                <p>Berbagai layanan kesehatan yang tersedia untuk mendukung kesehatan Anda</p>
+            </div>
+            <div class="services-grid">
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3>Konsultasi Dokter</h3>
+                    <p>Konsultasi dengan dokter profesional secara online untuk keluhan kesehatan Anda.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-pills"></i>
+                    </div>
+                    <h3>Resep Digital</h3>
+                    <p>Dapatkan resep obat digital yang dapat ditebus di apotek terdekat.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-ambulance"></i>
+                    </div>
+                    <h3>Darurat 24/7</h3>
+                    <p>Layanan darurat kesehatan 24 jam untuk kondisi gawat darurat.</p>
+                </div>
+                <div class="service-card">
+                    <div class="service-icon">
+                        <i class="fas fa-heartbeat"></i>
+                    </div>
+                    <h3>Pemeriksaan Rutin</h3>
+                    <p>Jadwalkan pemeriksaan kesehatan rutin dengan mudah dan praktis.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="features">
+        <div class="container">
+            <div class="section-title">
+                <h2>Layanan Unggulan SahabatSehat AI</h2>
+                <p>Mengoptimalkan sistem kesehatan Indonesia dengan teknologi kecerdasan buatan</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-stethoscope"></i>
+                    </div>
+                    <h3>Skrining Gejala AI</h3>
+                    <p>Diagnosis awal berbasis database medis Kemenkes RI dan ICD-10 dengan sistem penilaian risiko yang akurat.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-map-marker-alt"></i>
+                    </div>
+                    <h3>Rujukan Terintegrasi</h3>
+                    <p>Terhubung langsung dengan antrian faskes BPJS terdekat, termasuk di daerah pelosok Bangka Belitung.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                    </div>
+                    <h3>Edukasi Kesehatan</h3>
+                    <p>Penyampaian edukasi kesehatan yang kontekstual sesuai keluhan pengguna untuk meningkatkan literasi kesehatan.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Screening Section -->
+    <section class="screening" id="screening">
+        <div class="container">
+            <div class="section-title">
+                <h2>Cek Gejala dan Dapatkan Rujukan</h2>
+                <p>Jelaskan gejala yang Anda rasakan secara detail untuk mendapatkan analisis yang akurat</p>
+            </div>
+            <div class="screening-container">
+                <div class="screening-form">
+                    <h3>Form Skrining Gejala</h3>
+                    <form id="screeningForm">
+                        <div class="form-group">
+                            <label for="name">Nama Lengkap</label>
+                            <input type="text" id="name" class="form-control" placeholder="Masukkan nama lengkap">
+                        </div>
+                        <div class="form-group">
+                            <label for="age">Usia</label>
+                            <input type="number" id="age" class="form-control" placeholder="Masukkan usia">
+                        </div>
+                        <div class="form-group">
+                            <label for="gender">Jenis Kelamin</label>
+                            <select id="gender" class="form-control">
+                                <option value="">Pilih jenis kelamin</option>
+                                <option value="male">Laki-laki</option>
+                                <option value="female">Perempuan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="province">Provinsi</label>
+                            <select id="province" class="form-control">
+                                <option value="">Pilih Provinsi</option>
+                                <option value="aceh">Aceh</option>
+                                <option value="sumatera-utara">Sumatera Utara</option>
+                                <option value="sumatera-barat">Sumatera Barat</option>
+                                <option value="riau">Riau</option>
+                                <option value="kepulauan-riau">Kepulauan Riau</option>
+                                <option value="jambi">Jambi</option>
+                                <option value="bengkulu">Bengkulu</option>
+                                <option value="sumatera-selatan">Sumatera Selatan</option>
+                                <option value="kepulauan-bangka-belitung">Kepulauan Bangka Belitung</option>
+                                <option value="lampung">Lampung</option>
+                                <option value="banten">Banten</option>
+                                <option value="dki-jakarta">DKI Jakarta</option>
+                                <option value="jawa-barat">Jawa Barat</option>
+                                <option value="jawa-tengah">Jawa Tengah</option>
+                                <option value="di-yogyakarta">DI Yogyakarta</option>
+                                <option value="jawa-timur">Jawa Timur</option>
+                                <option value="bali">Bali</option>
+                                <option value="nusa-tenggara-barat">Nusa Tenggara Barat</option>
+                                <option value="nusa-tenggara-timur">Nusa Tenggara Timur</option>
+                                <option value="kalimantan-barat">Kalimantan Barat</option>
+                                <option value="kalimantan-tengah">Kalimantan Tengah</option>
+                                <option value="kalimantan-selatan">Kalimantan Selatan</option>
+                                <option value="kalimantan-timur">Kalimantan Timur</option>
+                                <option value="kalimantan-utara">Kalimantan Utara</option>
+                                <option value="gorontalo">Gorontalo</option>
+                                <option value="sulawesi-barat">Sulawesi Barat</option>
+                                <option value="sulawesi-selatan">Sulawesi Selatan</option>
+                                <option value="sulawesi-tenggara">Sulawesi Tenggara</option>
+                                <option value="sulawesi-tengah">Sulawesi Tengah</option>
+                                <option value="sulawesi-utara">Sulawesi Utara</option>
+                                <option value="maluku">Maluku</option>
+                                <option value="maluku-utara">Maluku Utara</option>
+                                <option value="papua-barat-daya">Papua Barat Daya</option>
+                                <option value="papua-barat">Papua Barat</option>
+                                <option value="papua">Papua</option>
+                                <option value="papua-tengah">Papua Tengah</option>
+                                <option value="papua-pegunungan">Papua Pegunungan</option>
+                                <option value="papua-selatan">Papua Selatan</option>
+                            </select>
+                        </div>
+                         <div class="form-group">
+                            <label for="regency">Kabupaten/Kota</label>
+                            <select id="regency" class="form-control">
+                                <option value="">Pilih Kabupaten/Kota</option>
+                                <!-- Opsi kabupaten/kota akan diisi secara dinamis -->
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="symptoms">Deskripsi Gejala</label>
+                            <textarea id="symptoms" class="form-control textarea-control" placeholder="Jelaskan gejala yang Anda rasakan secara detail. Contoh: Saya mengalami demam tinggi sejak 2 hari yang lalu, disertai batuk berdahak dan sesak napas. Juga merasa lemas dan nyeri otot."></textarea>
+                            <div id="symptomSuggestions" class="symptom-suggestions">
+                                <!-- Suggestions will appear here -->
+                            </div>
+                            <small class="text-muted">Jelaskan gejala secara lengkap termasuk lokasi, durasi, dan tingkat keparahan</small>
+                        </div>
+                        <div class="form-group">
+                            <label for="duration">Durasi Gejala</label>
+                            <select id="duration" class="form-control">
+                                <option value="">Pilih durasi gejala</option>
+                                <option value="1">Kurang dari 24 jam</option>
+                                <option value="2">1-3 hari</option>
+                                <option value="3">4-7 hari</option>
+                                <option value="4">Lebih dari 1 minggu</option>
+                                <option value="5">Lebih dari 1 bulan</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="severity">Tingkat Keparahan</label>
+                            <select id="severity" class="form-control">
+                                <option value="">Pilih tingkat keparahan</option>
+                                <option value="1">Ringan (tidak mengganggu aktivitas)</option>
+                                <option value="2">Sedang (mengganggu beberapa aktivitas)</option>
+                                <option value="3">Berat (sangat mengganggu aktivitas)</option>
+                            </select>
+                        </div>
+                        <div class="form-group">
+                            <label for="history">Riwayat Penyakit dan Keluarga</label>
+                            <textarea id="history" class="form-control textarea-control" placeholder="Riwayat penyakit sebelumnya, alergi, atau penyakit dalam keluarga (jika ada)"></textarea>
+                        </div>
+                        <button type="button" class="btn btn-primary" onclick="processScreening()">
+                            <i class="fas fa-search"></i> Analisis Gejala
+                        </button>
+                    </form>
+                </div>
+                <div class="screening-result">
+                    <h3>Hasil Skrining</h3>
+                    <div id="resultContent">
+                        <p>Silakan isi form skrining untuk melihat hasil analisis gejala Anda.</p>
+                    </div>
+                    <div id="loading" class="loader hidden"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- About Section -->
+    <section class="about" id="about">
+        <div class="container">
+            <div class="section-title">
+                <h2>Tentang SahabatSehat AI</h2>
+                <p>Mengenal lebih dekat platform kesehatan digital terdepan di Indonesia</p>
+            </div>
+            <div class="features-grid">
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-rocket"></i>
+                    </div>
+                    <h3>Visi Kami</h3>
+                    <p>Menjadi platform kesehatan digital terdepan yang memberikan akses kesehatan merata bagi seluruh masyarakat Indonesia dengan teknologi AI yang canggih.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-bullseye"></i>
+                    </div>
+                    <h3>Misi Kami</h3>
+                    <p>Mengintegrasikan teknologi kecerdasan buatan dengan sistem kesehatan nasional untuk meningkatkan akurasi diagnosis dan efisiensi pelayanan kesehatan.</p>
+                </div>
+                <div class="feature-card">
+                    <div class="feature-icon">
+                        <i class="fas fa-hand-holding-heart"></i>
+                    </div>
+                    <h3>Komitmen Kami</h3>
+                    <p>Memberikan pelayanan kesehatan yang terjangkau, mudah diakses, dan berkualitas tinggi untuk seluruh lapisan masyarakat tanpa terkecuali.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer>
+        <div class="container">
+            <div class="footer-content">
+                <div class="footer-column">
+                    <h3>SahabatSehat AI</h3>
+                    <p>Asisten kesehatan virtual yang terintegrasi dengan BPJS Kesehatan untuk memberikan akses kesehatan yang merata di seluruh Indonesia.</p>
+                </div>
+                <div class="footer-column">
+                    <h3>Layanan</h3>
+                    <ul class="footer-links">
+                        <li><a href="#screening" onclick="scrollToScreening()">Skrining Gejala</a></li>
+                        <li><a href="#services" onclick="scrollToServices()">Konsultasi Virtual</a></li>
+                        <li><a href="#services" onclick="scrollToServices()">Rujukan Faskes</a></li>
+                        <li><a href="#services" onclick="scrollToServices()">Edukasi Kesehatan</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Bantuan</h3>
+                    <ul class="footer-links">
+                        <li><a href="#">FAQ</a></li>
+                        <li><a href="#">Cara Penggunaan</a></li>
+                        <li><a href="#">Kebijakan Privasi</a></li>
+                        <li><a href="#">Syarat dan Ketentuan</a></li>
+                    </ul>
+                </div>
+                <div class="footer-column">
+                    <h3>Kontak</h3>
+                    <ul class="footer-links">
+                        <li><a href="#"><i class="fas fa-phone"></i> 1500-123</a></li>
+                        <li><a href="#"><i class="fas fa-envelope"></i> info@sahabatsehat.ai</a></li>
+                        <li><a href="#"><i class="fas fa-map-marker-alt"></i> Jakarta, Indonesia</a></li>
+                    </ul>
+                </div>
+            </div>
+            <div class="copyright">
+                <p>&copy; 2023 SahabatSehat AI. Semua hak dilindungi. Disahkan oleh Kementerian Kesehatan RI</p>
+            </div>
+        </div>
+    </footer>
+
+    <script>
+        // Data kabupaten/kota berdasarkan provinsi
+        const regenciesByProvince = {
+            'aceh': ['Banda Aceh', 'Aceh Besar', 'Lhokseumawe', 'Langsa', 'Sabang', 'Subulussalam', 'Aceh Jaya', 'Aceh Barat', 'Aceh Barat Daya', 'Aceh Selatan', 'Aceh Singkil', 'Aceh Tamiang', 'Aceh Tengah', 'Aceh Tenggara', 'Aceh Timur', 'Aceh Utara', 'Bener Meriah', 'Bireuen', 'Gayo Lues', 'Nagan Raya', 'Pidie', 'Pidie Jaya', 'Simeulue'],
+            'sumatera-utara': ['Medan', 'Deli Serdang', 'Binjai', 'Tanjungbalai', 'Tebing Tinggi', 'Pematangsiantar', 'Sibolga', 'Padangsidimpuan', 'Gunungsitoli', 'Asahan', 'Batu Bara', 'Dairi', 'Humbang Hasundutan', 'Karo', 'Labuhanbatu', 'Labuhanbatu Selatan', 'Labuhanbatu Utara', 'Langkat', 'Mandailing Natal', 'Nias', 'Nias Barat', 'Nias Selatan', 'Nias Utara', 'Padang Lawas', 'Padang Lawas Utara', 'Pakpak Bharat', 'Samosir', 'Serdang Bedagai', 'Simalungun', 'Tapanuli Selatan', 'Tapanuli Tengah', 'Tapanuli Utara', 'Toba'],
+            'sumatera-barat': ['Padang', 'Bukittinggi', 'Solok', 'Padang Panjang', 'Pariaman', 'Payakumbuh', 'Sawahlunto', 'Agam', 'Dharmasraya', 'Kepulauan Mentawai', 'Lima Puluh Kota', 'Padang Pariaman', 'Pasaman', 'Pasaman Barat', 'Pesisir Selatan', 'Sijunjung', 'Solok Selatan', 'Tanah Datar'],
+            'riau': ['Pekanbaru', 'Dumai', 'Bengkalis', 'Indragiri Hilir', 'Indragiri Hulu', 'Kampar', 'Kepulauan Meranti', 'Kuantan Singingi', 'Pelalawan', 'Rokan Hilir', 'Rokan Hulu', 'Siak'],
+            'kepulauan-riau': ['Batam', 'Tanjungpinang', 'Bintan', 'Karimun', 'Kepulauan Anambas', 'Lingga', 'Natuna'],
+            'jambi': ['Jambi', 'Sungai Penuh', 'Batanghari', 'Bungo', 'Kerinci', 'Merangin', 'Muaro Jambi', 'Sarolangun', 'Tanjung Jabung Barat', 'Tanjung Jabung Timur', 'Tebo'],
+            'bengkulu': ['Bengkulu', 'Bengkulu Selatan', 'Bengkulu Tengah', 'Bengkulu Utara', 'Kaur', 'Kepahiang', 'Lebong', 'Mukomuko', 'Rejang Lebong', 'Seluma'],
+            'sumatera-selatan': ['Palembang', 'Lubuklinggau', 'Pagar Alam', 'Prabumulih', 'Banyuasin', 'Empat Lawang', 'Lahat', 'Muara Enim', 'Musi Banyuasin', 'Musi Rawas', 'Musi Rawas Utara', 'Ogan Ilir', 'Ogan Komering Ilir', 'Ogan Komering Ulu', 'Ogan Komering Ulu Selatan', 'Ogan Komering Ulu Timur', 'Penukal Abab Lematang Ilir'],
+            'kepulauan-bangka-belitung': ['Pangkalpinang', 'Bangka', 'Belitung', 'Bangka Selatan', 'Bangka Tengah', 'Bangka Barat', 'Belitung Timur'],
+            'lampung': ['Bandar Lampung', 'Metro', 'Lampung Barat', 'Lampung Selatan', 'Lampung Tengah', 'Lampung Timur', 'Lampung Utara', 'Mesuji', 'Pesawaran', 'Pesisir Barat', 'Pringsewu', 'Tanggamus', 'Tulang Bawang', 'Tulang Bawang Barat', 'Way Kanan'],
+            'banten': ['Serang', 'Cilegon', 'Tangerang', 'Tangerang Selatan', 'Lebak', 'Pandeglang'],
+            'dki-jakarta': ['Jakarta Pusat', 'Jakarta Selatan', 'Jakarta Timur', 'Jakarta Barat', 'Jakarta Utara', 'Kepulauan Seribu'],
+            'jawa-barat': ['Bandung', 'Bekasi', 'Bogor', 'Cimahi', 'Cirebon', 'Depok', 'Sukabumi', 'Tasikmalaya', 'Banjar', 'Bandung Barat', 'Garut', 'Indramayu', 'Karawang', 'Kuningan', 'Majalengka', 'Pangandaran', 'Purwakarta', 'Subang', 'Sumedang', 'Ciamis', 'Cianjur'],
+            'jawa-tengah': ['Semarang', 'Surakarta', 'Magelang', 'Pekalongan', 'Salatiga', 'Tegal', 'Banjarnegara', 'Banyumas', 'Batang', 'Blora', 'Boyolali', 'Brebes', 'Cilacap', 'Demak', 'Grobogan', 'Jepara', 'Karanganyar', 'Kebumen', 'Kendal', 'Klaten', 'Kudus', 'Pati', 'Pemalang', 'Purbalingga', 'Purworejo', 'Rembang', 'Sragen', 'Sukoharjo', 'Temanggung', 'Wonogiri', 'Wonosobo'],
+            'di-yogyakarta': ['Yogyakarta', 'Bantul', 'Gunungkidul', 'Kulon Progo', 'Sleman'],
+            'jawa-timur': ['Surabaya', 'Malang', 'Batu', 'Blitar', 'Kediri', 'Madiun', 'Mojokerto', 'Pasuruan', 'Probolinggo', 'Bangkalan', 'Banyuwangi', 'Bojonegoro', 'Bondowoso', 'Gresik', 'Jember', 'Jombang', 'Lamongan', 'Lumajang', 'Magetan', 'Nganjuk', 'Ngawi', 'Pacitan', 'Pamekasan', 'Ponorogo', 'Sampang', 'Sidoarjo', 'Situbondo', 'Sumenep', 'Trenggalek', 'Tuban', 'Tulungagung'],
+            'bali': ['Denpasar', 'Badung', 'Bangli', 'Buleleng', 'Gianyar', 'Jembrana', 'Karangasem', 'Klungkung', 'Tabanan'],
+            'nusa-tenggara-barat': ['Mataram', 'Bima', 'Dompu', 'Lombok Barat', 'Lombok Tengah', 'Lombok Timur', 'Lombok Utara', 'Sumbawa', 'Sumbawa Barat'],
+            'nusa-tenggara-timur': ['Kupang', 'Alor', 'Belu', 'Ende', 'Flores Timur', 'Kupang', 'Lembata', 'Malaka', 'Manggarai', 'Manggarai Barat', 'Manggarai Timur', 'Ngada', 'Nagekeo', 'Rote Ndao', 'Sabu Raijua', 'Sikka', 'Sumba Barat', 'Sumba Barat Daya', 'Sumba Tengah', 'Sumba Timur', 'Timor Tengah Selatan', 'Timor Tengah Utara'],
+            'kalimantan-barat': ['Pontianak', 'Singkawang', 'Bengkayang', 'Kapuas Hulu', 'Kayong Utara', 'Ketapang', 'Kubu Raya', 'Landak', 'Melawi', 'Mempawah', 'Sambas', 'Sanggau', 'Sekadau', 'Sintang'],
+            'kalimantan-tengah': ['Palangkaraya', 'Barito Selatan', 'Barito Timur', 'Barito Utara', 'Gunung Mas', 'Kapuas', 'Katingan', 'Kotawaringin Barat', 'Kotawaringin Timur', 'Lamandau', 'Murung Raya', 'Pulang Pisau', 'Seruyan', 'Sukamara'],
+            'kalimantan-selatan': ['Banjarmasin', 'Banjarbaru', 'Balangan', 'Banjar', 'Barito Kuala', 'Hulu Sungai Selatan', 'Hulu Sungai Tengah', 'Hulu Sungai Utara', 'Kotabaru', 'Tabalong', 'Tanah Bumbu', 'Tanah Laut', 'Tapin'],
+            'kalimantan-timur': ['Samarinda', 'Balikpapan', 'Bontang', 'Berau', 'Kutai Barat', 'Kutai Kartanegara', 'Kutai Timur', 'Mahakam Ulu', 'Paser', 'Penajam Paser Utara'],
+            'kalimantan-utara': ['Tarakan', 'Bulungan', 'Malinau', 'Nunukan', 'Tana Tidung'],
+            'gorontalo': ['Gorontalo', 'Boalemo', 'Bone Bolango', 'Gorontalo Utara', 'Pohuwato'],
+            'sulawesi-barat': ['Mamuju', 'Majene', 'Mamasa', 'Mamuju Tengah', 'Pasangkayu', 'Polewali Mandar'],
+            'sulawesi-selatan': ['Makassar', 'Palopo', 'Parepare', 'Bantaeng', 'Barru', 'Bone', 'Bulukumba', 'Enrekang', 'Gowa', 'Jeneponto', 'Kepulauan Selayar', 'Luwu', 'Luwu Timur', 'Luwu Utara', 'Maros', 'Pangkajene dan Kepulauan', 'Pinrang', 'Sidenreng Rappang', 'Sinjai', 'Soppeng', 'Takalar', 'Tana Toraja', 'Toraja Utara', 'Wajo'],
+            'sulawesi-tenggara': ['Kendari', 'Baubau', 'Bombana', 'Buton', 'Buton Selatan', 'Buton Tengah', 'Buton Utara', 'Kolaka', 'Kolaka Timur', 'Kolaka Utara', 'Konawe', 'Konawe Kepulauan', 'Konawe Selatan', 'Konawe Utara', 'Muna', 'Muna Barat', 'Wakatobi'],
+            'sulawesi-tengah': ['Palu', 'Banggai', 'Banggai Kepulauan', 'Banggai Laut', 'Buol', 'Donggala', 'Morowali', 'Morowali Utara', 'Parigi Moutong', 'Poso', 'Sigi', 'Tojo Una-Una', 'Tolitoli'],
+            'sulawesi-utara': ['Manado', 'Bitung', 'Kotamobagu', 'Tomohon', 'Bolaang Mongondow', 'Bolaang Mongondow Selatan', 'Bolaang Mongondow Timur', 'Bolaang Mongondow Utara', 'Kepulauan Sangihe', 'Kepulauan Siau Tagulandang Biaro', 'Kepulauan Talaud', 'Minahasa', 'Minahasa Selatan', 'Minahasa Tenggara', 'Minahasa Utara'],
+            'maluku': ['Ambon', 'Tual', 'Buru', 'Buru Selatan', 'Kepulauan Aru', 'Maluku Barat Daya', 'Maluku Tengah', 'Maluku Tenggara', 'Maluku Tenggara Barat', 'Seram Bagian Barat', 'Seram Bagian Timur'],
+            'maluku-utara': ['Ternate', 'Tidore Kepulauan', 'Halmahera Barat', 'Halmahera Selatan', 'Halmahera Tengah', 'Halmahera Timur', 'Halmahera Utara', 'Kepulauan Sula', 'Pulau Morotai', 'Pulau Taliabu'],
+            'papua-barat-daya': ['Sorong', 'Maybrat', 'Raja Ampat', 'Sorong Selatan', 'Tambrauw'],
+            'papua-barat': ['Manokwari', 'Fakfak', 'Kaimana', 'Manokwari Selatan', 'Pegunungan Arfak', 'Teluk Bintuni', 'Teluk Wondama'],
+            'papua': ['Jayapura', 'Biak Numfor', 'Jayapura', 'Jayawijaya', 'Keerom', 'Kepulauan Yapen', 'Mamberamo Raya', 'Sarmi', 'Supiori', 'Waropen'],
+            'papua-tengah': ['Nabire', 'Deiyai', 'Dogiyai', 'Intan Jaya', 'Mimika', 'Paniai', 'Puncak', 'Puncak Jaya'],
+            'papua-pegunungan': ['Jayawijaya', 'Lanny Jaya', 'Mamberamo Tengah', 'Nduga', 'Pegunungan Bintang', 'Tolikara', 'Yahukimo', 'Yalimo'],
+            'papua-selatan': ['Merauke', 'Asmat', 'Boven Digoel', 'Mappi']
+        };
+
+        // Data lengkap fasilitas kesehatan di Indonesia
+        const facilities = {
+            // ACEH
+            'Banda Aceh': [
+                { name: "RSUD Dr. Zainoel Abidin", type: "Rumah Sakit Umum", address: "Jl. Tgk. Daud Beureueh No.108, Banda Aceh" },
+                { name: "RS Meuraxa", type: "Rumah Sakit Umum", address: "Jl. Soekarno-Hatta, Banda Aceh" },
+                { name: "RS Bhayangkara", type: "Rumah Sakit", address: "Jl. Cut Meutia No.18, Banda Aceh" }
+            ],
+            'Lhokseumawe': [
+                { name: "RSUD Cut Meutia", type: "Rumah Sakit Umum", address: "Jl. Merdeka No.24, Lhokseumawe" },
+                { name: "RS PT. Arun", type: "Rumah Sakit", address: "Jl. Arun, Lhokseumawe" }
+            ],
+
+            // SUMATERA UTARA
+            'Medan': [
+                { name: "RSUP H. Adam Malik", type: "Rumah Sakit Umum Pusat", address: "Jl. Bunga Lau No.17, Medan" },
+                { name: "RS Columbia Asia", type: "Rumah Sakit", address: "Jl. Listrik No.2A, Medan" },
+                { name: "RS Methodist", type: "Rumah Sakit", address: "Jl. Hang Tuah No.8, Medan" },
+                { name: "RS Dr. Pirngadi", type: "Rumah Sakit Umum", address: "Jl. Prof. H.M. Yamin No.47, Medan" }
+            ],
+            'Binjai': [
+                { name: "RSUD Dr. R. M. Djoelham", type: "Rumah Sakit Umum", address: "Jl. Veteran No.14, Binjai" }
+            ],
+
+            // SUMATERA BARAT
+            'Padang': [
+                { name: "RSUP Dr. M. Djamil", type: "Rumah Sakit Umum Pusat", address: "Jl. Perintis Kemerdekaan No.75, Padang" },
+                { name: "RS Yos Sudarso", type: "Rumah Sakit", address: "Jl. Situjuh No.1, Padang" }
+            ],
+            'Bukittinggi': [
+                { name: "RSUD Dr. Achmad Mochtar", type: "Rumah Sakit Umum", address: "Jl. Dr. Abdul Rivai No.1, Bukittinggi" }
+            ],
+
+            // RIAU
+            'Pekanbaru': [
+                { name: "RSUD Arifin Achmad", type: "Rumah Sakit Umum", address: "Jl. Diponegoro No.2, Pekanbaru" },
+                { name: "RS Santa Maria", type: "Rumah Sakit", address: "Jl. Dr. Sutomo No.88, Pekanbaru" }
+            ],
+            'Dumai': [
+                { name: "RSUD Dumai", type: "Rumah Sakit Umum", address: "Jl. Tgk. Syech Abdul Rauf, Dumai" }
+            ],
+
+            // KEPULAUAN RIAU
+            'Batam': [
+                { name: "RSUD Embung Fatimah", type: "Rumah Sakit Umum", address: "Jl. Dr. Cipto Mangunkusumo, Batam" },
+                { name: "RS Awal Bros", type: "Rumah Sakit", address: "Jl. Gajah Mada, Batam" }
+            ],
+            'Tanjungpinang': [
+                { name: "RSUD Tanjungpinang", type: "Rumah Sakit Umum", address: "Jl. Sudirman No.795, Tanjungpinang" }
+            ],
+
+            // JAMBI
+            'Jambi': [
+                { name: "RSUD Raden Mattaher", type: "Rumah Sakit Umum", address: "Jl. Letjen Soeprapto No.31, Jambi" },
+                { name: "RS Mayang Medical Centre", type: "Rumah Sakit", address: "Jl. Mayjen Sutoyo No.28, Jambi" }
+            ],
+
+            // BENGKULU
+            'Bengkulu': [
+                { name: "RSUD Dr. M. Yunus", type: "Rumah Sakit Umum", address: "Jl. Bhayangkara, Bengkulu" }
+            ],
+
+            // SUMATERA SELATAN
+            'Palembang': [
+                { name: "RSUP Dr. Mohammad Hoesin", type: "Rumah Sakit Umum Pusat", address: "Jl. Jend. Sudirman No.3, Palembang" },
+                { name: "RS Charitas", type: "Rumah Sakit", address: "Jl. Jend. Sudirman No.439, Palembang" }
+            ],
+            'Prabumulih': [
+                { name: "RSUD Prabumulih", type: "Rumah Sakit Umum", address: "Jl. Kesehatan No.1, Prabumulih" }
+            ],
+
+            // BANGKA BELITUNG
+            'Pangkalpinang': [
+                { name: "RSUD Depati Bahrin", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.39, Pangkalpinang" },
+                { name: "RS Bakti Timah", type: "Rumah Sakit", address: "Jl. Jend. Sudirman No.99, Pangkalpinang" }
+            ],
+            'Bangka': [
+                { name: "RSUD Kabupaten Bangka", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.88, Sungailiat" }
+            ],
+            'Belitung': [
+                { name: "RSUD H. M. Boejasin", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.1, Tanjung Pandan" }
+            ],
+
+            // LAMPUNG
+            'Bandar Lampung': [
+                { name: "RSUD Dr. H. Abdul Moeloek", type: "Rumah Sakit Umum", address: "Jl. Dr. Rivai No.6, Bandar Lampung" },
+                { name: "RS Advent", type: "Rumah Sakit", address: "Jl. Teuku Umar No.48, Bandar Lampung" }
+            ],
+
+            // BANTEN
+            'Serang': [
+                { name: "RSUD Dr. Drajat Prawiranegara", type: "Rumah Sakit Umum", address: "Jl. Rumah Sakit No.1, Serang" }
+            ],
+            'Tangerang': [
+                { name: "RSUD Kabupaten Tangerang", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.14, Tangerang" },
+                { name: "RS Mayapada", type: "Rumah Sakit", address: "Jl. Honoris Raya No.1, Tangerang" }
+            ],
+            'Cilegon': [
+                { name: "RSUD Dr. Sudjono", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.27, Cilegon" }
+            ],
+
+            // DKI JAKARTA
+            'Jakarta Pusat': [
+                { name: "RSUP Dr. Cipto Mangunkusumo", type: "Rumah Sakit Umum Pusat", address: "Jl. Diponegoro No.71, Jakarta Pusat" },
+                { name: "RS Dr. Mintoharjo", type: "Rumah Sakit", address: "Jl. Bendungan Hilir No.17, Jakarta Pusat" },
+                { name: "RS Pelni", type: "Rumah Sakit", address: "Jl. Letjen S. Parman No.84, Jakarta Pusat" }
+            ],
+            'Jakarta Selatan': [
+                { name: "RSUP Fatmawati", type: "Rumah Sakit Umum Pusat", address: "Jl. RS Fatmawati No.4, Jakarta Selatan" },
+                { name: "RS Pondok Indah", type: "Rumah Sakit", address: "Jl. Metro Duta Kav. UE, Jakarta Selatan" }
+            ],
+            'Jakarta Timur': [
+                { name: "RSUP Persahabatan", type: "Rumah Sakit Umum Pusat", address: "Jl. Persahabatan Raya No.1, Jakarta Timur" },
+                { name: "RS Islam Jakarta", type: "Rumah Sakit", address: "Jl. Cempaka Putih Tengah No.27, Jakarta Timur" }
+            ],
+            'Jakarta Barat': [
+                { name: "RSUD Cengkareng", type: "Rumah Sakit Umum", address: "Jl. Bumi Cengkareng Indah, Jakarta Barat" },
+                { name: "RS Sumber Waras", type: "Rumah Sakit", address: "Jl. Kyai Tapa No.1, Jakarta Barat" }
+            ],
+            'Jakarta Utara': [
+                { name: "RSUD Koja", type: "Rumah Sakit Umum", address: "Jl. Deli No.4, Jakarta Utara" },
+                { name: "RS Atmajaya", type: "Rumah Sakit", address: "Jl. Pluit Raya No.2, Jakarta Utara" }
+            ],
+
+            // JAWA BARAT
+            'Bandung': [
+                { name: "RSUP Dr. Hasan Sadikin", type: "Rumah Sakit Umum Pusat", address: "Jl. Pasteur No.38, Bandung" },
+                { name: "RS Immanuel", type: "Rumah Sakit", address: "Jl. Kopo No.161, Bandung" },
+                { name: "RS Santo Borromeus", type: "Rumah Sakit", address: "Jl. Ir. H. Juanda No.100, Bandung" }
+            ],
+            'Bogor': [
+                { name: "RSUD Kota Bogor", type: "Rumah Sakit Umum", address: "Jl. Dr. Sumeru No.124, Bogor" },
+                { name: "RS Azra", type: "Rumah Sakit", address: "Jl. Raya Pajajaran No.219, Bogor" },
+                { name: "RSUD Ciawi", type: "Rumah Sakit Umum", address: "Jl. Raya Ciawi No.22A, Bogor" }
+            ],
+            'Bekasi': [
+                { name: "RSUD Kota Bekasi", type: "Rumah Sakit Umum", address: "Jl. Pramuka No.55, Bekasi" },
+                { name: "RS Metropolitan Medical Centre", type: "Rumah Sakit", address: "Jl. Jend. AH. Nasution No.52, Bekasi" }
+            ],
+            'Depok': [
+                { name: "RSUD Kota Depok", type: "Rumah Sakit Umum", address: "Jl. Raya Muchtar No.22, Depok" },
+                { name: "RS Cinere", type: "Rumah Sakit", address: "Jl. Marsekal Suryadarma No.69, Depok" }
+            ],
+            'Cimahi': [
+                { name: "RSUD Cimahi", type: "Rumah Sakit Umum", address: "Jl. Raya Cibabat No.202, Cimahi" }
+            ],
+            'Tasikmalaya': [
+                { name: "RSUD Dr. Soekardjo", type: "Rumah Sakit Umum", address: "Jl. Rumah Sakit No.1, Tasikmalaya" }
+            ],
+            'Cirebon': [
+                { name: "RSUD Dr. Gunawan Djajadi", type: "Rumah Sakit Umum", address: "Jl. Kesambi No.56, Cirebon" },
+                { name: "RS Mitra Plumbon", type: "Rumah Sakit", address: "Jl. Raya Timur No.168, Cirebon" }
+            ],
+
+            // JAWA TENGAH
+            'Semarang': [
+                { name: "RSUP Dr. Kariadi", type: "Rumah Sakit Umum Pusat", address: "Jl. Dr. Sutomo No.16, Semarang" },
+                { name: "RS Telogorejo", type: "Rumah Sakit", address: "Jl. KH. Ahmad Dahlan, Semarang" },
+                { name: "RS Elizabeth", type: "Rumah Sakit", address: "Jl. Kawi Raya No.1, Semarang" }
+            ],
+            'Surakarta': [
+                { name: "RSUD Dr. Moewardi", type: "Rumah Sakit Umum", address: "Jl. Kolonel Sutarto No.132, Surakarta" },
+                { name: "RS Dr. Oen", type: "Rumah Sakit", address: "Jl. Jend. Ahmad Yani No.134, Surakarta" },
+                { name: "RS Kasih Ibu", type: "Rumah Sakit", address: "Jl. Slamet Riyadi No.404, Surakarta" }
+            ],
+            'Magelang': [
+                { name: "RSUD Tidar", type: "Rumah Sakit Umum", address: "Jl. Tidar No.30, Magelang" }
+            ],
+            'Pekalongan': [
+                { name: "RSUD Kraton", type: "Rumah Sakit Umum", address: "Jl. Dr. Sutomo No.1, Pekalongan" }
+            ],
+            'Tegal': [
+                { name: "RSUD Dr. Soeselo", type: "Rumah Sakit Umum", address: "Jl. Dr. Sutomo No.63, Tegal" }
+            ],
+            'Purwokerto': [
+                { name: "RSUD Prof. Dr. Margono Soekarjo", type: "Rumah Sakit Umum", address: "Jl. Dr. Gumbreg No.1, Purwokerto" }
+            ],
+
+            // DI YOGYAKARTA
+            'Yogyakarta': [
+                { name: "RSUP Dr. Sardjito", type: "Rumah Sakit Umum Pusat", address: "Jl. Kesehatan No.1, Yogyakarta" },
+                { name: "RS Bethesda", type: "Rumah Sakit", address: "Jl. Jend. Sudirman No.70, Yogyakarta" },
+                { name: "RS Panti Rapih", type: "Rumah Sakit", address: "Jl. Cik Di Tiro No.30, Yogyakarta" }
+            ],
+            'Bantul': [
+                { name: "RSUD Panembahan Senopati", type: "Rumah Sakit Umum", address: "Jl. Dr. Wahidin Sudirohusodo No.5, Bantul" }
+            ],
+            'Sleman': [
+                { name: "RSUD Sleman", type: "Rumah Sakit Umum", address: "Jl. Bhayangkara No.48, Sleman" }
+            ],
+            'Gunungkidul': [
+                { name: "RSUD Wonosari", type: "Rumah Sakit Umum", address: "Jl. Tentara Pelajar No.18, Wonosari" }
+            ],
+
+            // JAWA TIMUR
+            'Surabaya': [
+                { name: "RSUD Dr. Soetomo", type: "Rumah Sakit Umum Pusat", address: "Jl. Mayjen Prof. Dr. Moestopo No.6-8, Surabaya" },
+                { name: "RS Darmo", type: "Rumah Sakit", address: "Jl. Raya Darmo No.90, Surabaya" },
+                { name: "RS Dr. Soewandhie", type: "Rumah Sakit", address: "Jl. Tambak Segaran No.55, Surabaya" },
+                { name: "RS William Booth", type: "Rumah Sakit", address: "Jl. Diponegoro No.34, Surabaya" }
+            ],
+            'Malang': [
+                { name: "RSUD Dr. Saiful Anwar", type: "Rumah Sakit Umum", address: "Jl. Jaksa Agung Suprapto No.2, Malang" },
+                { name: "RS Lavalette", type: "Rumah Sakit", address: "Jl. W.R. Supratman No.10, Malang" },
+                { name: "RS Panti Nirmala", type: "Rumah Sakit", address: "Jl. Kebalen Wetan No.16, Malang" }
+            ],
+            'Sidoarjo': [
+                { name: "RSUD Sidoarjo", type: "Rumah Sakit Umum", address: "Jl. Mojopahit No.667, Sidoarjo" },
+                { name: "RS Siti Khadijah", type: "Rumah Sakit", address: "Jl. Raya Candi Ngelom No.9, Sidoarjo" }
+            ],
+            'Kediri': [
+                { name: "RSUD Gambiran", type: "Rumah Sakit Umum", address: "Jl. K.H. Wahid Hasyim No.64, Kediri" },
+                { name: "RS Pare Kediri", type: "Rumah Sakit", address: "Jl. Pahlawan Kusuma Bangsa No.1, Kediri" }
+            ],
+            'Madiun': [
+                { name: "RSUD Dr. Soedono", type: "Rumah Sakit Umum", address: "Jl. Dr. Soetomo No.59, Madiun" }
+            ],
+            'Jember': [
+                { name: "RSUD Dr. Soebandi", type: "Rumah Sakit Umum", address: "Jl. Dr. Soebandi No.124, Jember" }
+            ],
+            'Banyuwangi': [
+                { name: "RSUD Blambangan", type: "Rumah Sakit Umum", address: "Jl. Letkol Istiqlah No.49, Banyuwangi" }
+            ],
+            'Probolinggo': [
+                { name: "RSUD Dr. Mohamad Saleh", type: "Rumah Sakit Umum", address: "Jl. Dr. Mohamad Saleh No.1, Probolinggo" }
+            ],
+
+            // BALI
+            'Denpasar': [
+                { name: "RSUP Sanglah", type: "Rumah Sakit Umum Pusat", address: "Jl. Diponegoro, Denpasar" },
+                { name: "RS Bali Mandara", type: "Rumah Sakit", address: "Jl. By Pass Ngurah Rai, Denpasar" },
+                { name: "RS Wangaya", type: "Rumah Sakit", address: "Jl. Kartini No.133, Denpasar" }
+            ],
+            'Badung': [
+                { name: "RSUD Kabupaten Badung", type: "Rumah Sakit Umum", address: "Jl. By Pass Ngurah Rai, Badung" },
+                { name: "RS BIMC", type: "Rumah Sakit", address: "Jl. By Pass Ngurah Rai, Kuta" }
+            ],
+            'Gianyar': [
+                { name: "RSUD Sanjiwani", type: "Rumah Sakit Umum", address: "Jl. Ciung Wenara No.2, Gianyar" }
+            ],
+
+            // NUSA TENGGARA BARAT
+            'Mataram': [
+                { name: "RSUD Provinsi NTB", type: "Rumah Sakit Umum", address: "Jl. Pejanggik No.6, Mataram" },
+                { name: "RS Universitas Mataram", type: "Rumah Sakit", address: "Jl. Majapahit No.62, Mataram" }
+            ],
+            'Bima': [
+                { name: "RSUD Bima", type: "Rumah Sakit Umum", address: "Jl. Langsat No.1, Bima" }
+            ],
+
+            // NUSA TENGGARA TIMUR
+            'Kupang': [
+                { name: "RSUD Prof. Dr. W.Z. Johannes", type: "Rumah Sakit Umum", address: "Jl. Dr. Moch. Hatta No.19, Kupang" },
+                { name: "RS Bhayangkara", type: "Rumah Sakit", address: "Jl. Nangka No.8, Kupang" }
+            ],
+            'Ende': [
+                { name: "RSUD Ende", type: "Rumah Sakit Umum", address: "Jl. Prof. Dr. W.Z. Yohanes No.1, Ende" }
+            ],
+
+            // KALIMANTAN BARAT
+            'Pontianak': [
+                { name: "RSUD Dr. Soedarso", type: "Rumah Sakit Umum", address: "Jl. Dr. Soedarso No.1, Pontianak" },
+                { name: "RS Santo Antonius", type: "Rumah Sakit", address: "Jl. K.H. Wahid Hasyim No.249, Pontianak" }
+            ],
+            'Singkawang': [
+                { name: "RSUD Singkawang", type: "Rumah Sakit Umum", address: "Jl. Dr. Sutomo No.28, Singkawang" }
+            ],
+
+            // KALIMANTAN TENGAH
+            'Palangkaraya': [
+                { name: "RSUD Dr. Doris Sylvanus", type: "Rumah Sakit Umum", address: "Jl. Tambun Bungai No.4, Palangkaraya" }
+            ],
+
+            // KALIMANTAN SELATAN
+            'Banjarmasin': [
+                { name: "RSUD Ulin", type: "Rumah Sakit Umum", address: "Jl. Jend. Ahmad Yani No.43, Banjarmasin" },
+                { name: "RS Suaka Insan", type: "Rumah Sakit", address: "Jl. Pangeran Hidayatullah No.11, Banjarmasin" }
+            ],
+            'Banjarbaru': [
+                { name: "RSUD Idaman", type: "Rumah Sakit Umum", address: "Jl. Trikora No.66, Banjarbaru" }
+            ],
+
+            // KALIMANTAN TIMUR
+            'Samarinda': [
+                { name: "RSUD Dr. Kanujoso Djatiwibowo", type: "Rumah Sakit Umum", address: "Jl. Dr. Soetomo No.56, Samarinda" },
+                { name: "RS Haji Darjad", type: "Rumah Sakit", address: "Jl. Letjen S. Parman No.54, Samarinda" }
+            ],
+            'Balikpapan': [
+                { name: "RSUD Dr. Kanujoso Minyak", type: "Rumah Sakit Umum", address: "Jl. MT. Haryono No.656, Balikpapan" },
+                { name: "RS Pertamina Balikpapan", type: "Rumah Sakit", address: "Jl. Jend. Sudirman No.1, Balikpapan" }
+            ],
+
+            // KALIMANTAN UTARA
+            'Tarakan': [
+                { name: "RSUD Tarakan", type: "Rumah Sakit Umum", address: "Jl. Pulau Irian No.1, Tarakan" }
+            ],
+
+            // SULAWESI SELATAN
+            'Makassar': [
+                { name: "RSUP Dr. Wahidin Sudirohusodo", type: "Rumah Sakit Umum Pusat", address: "Jl. Perintis Kemerdekaan Km.11, Makassar" },
+                { name: "RS Dr. Tadjuddin Chalid", type: "Rumah Sakit", address: "Jl. Paccerakkang No.67, Makassar" },
+                { name: "RS Labuang Baji", type: "Rumah Sakit", address: "Jl. Dr. Ratulangi No.81, Makassar" }
+            ],
+            'Gowa': [
+                { name: "RSUD Syekh Yusuf", type: "Rumah Sakit Umum", address: "Jl. Dr. Wahidin Sudirohusodo No.136, Gowa" }
+            ],
+            'Maros': [
+                { name: "RSUD Salewangang", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.79, Maros" }
+            ],
+
+            // SULAWESI UTARA
+            'Manado': [
+                { name: "RSUP Prof. Dr. R.D. Kandou", type: "Rumah Sakit Umum Pusat", address: "Jl. Raya Tanawangko No.56, Manado" },
+                { name: "RS Bhayangkara", type: "Rumah Sakit", address: "Jl. Wolter Monginsidi No.17, Manado" }
+            ],
+            'Bitung': [
+                { name: "RSUD Bitung", type: "Rumah Sakit Umum", address: "Jl. Sam Ratulangi No.1, Bitung" }
+            ],
+
+            // SULAWESI TENGAH
+            'Palu': [
+                { name: "RSUD Undata", type: "Rumah Sakit Umum", address: "Jl. R.E. Martadinata No.91, Palu" },
+                { name: "RS Anutapura", type: "Rumah Sakit", address: "Jl. Kangkung No.1, Palu" }
+            ],
+
+            // SULAWESI TENGGARA
+            'Kendari': [
+                { name: "RSUD Prof. Dr. J. A. Siwabessy", type: "Rumah Sakit Umum", address: "Jl. Dr. Sutomo No.123, Kendari" },
+                { name: "RS Bahteramas", type: "Rumah Sakit", address: "Jl. Dr. Leimena No.89, Kendari" }
+            ],
+            'Baubau': [
+                { name: "RSUD Baubau", type: "Rumah Sakit Umum", address: "Jl. Srikandi No.1, Baubau" }
+            ],
+
+            // GORONTALO
+            'Gorontalo': [
+                { name: "RSUD Prof. Dr. H. Aloei Saboe", type: "Rumah Sakit Umum", address: "Jl. Jend. Ahmad Yani No.83, Gorontalo" }
+            ],
+
+            // SULAWESI BARAT
+            'Mamuju': [
+                { name: "RSUD Mamuju", type: "Rumah Sakit Umum", address: "Jl. Jend. Sudirman No.39, Mamuju" }
+            ],
+
+            // MALUKU
+            'Ambon': [
+                { name: "RSUD Dr. M. Haulussy", type: "Rumah Sakit Umum", address: "Jl. Dr. Kayadoe No.17, Ambon" },
+                { name: "RS AL Ambon", type: "Rumah Sakit", address: "Jl. Jend. Sudirman No.1, Ambon" }
+            ],
+            'Tual': [
+                { name: "RSUD Tual", type: "Rumah Sakit Umum", address: "Jl. Langgur-Sathean, Tual" }
+            ],
+
+            // MALUKU UTARA
+            'Ternate': [
+                { name: "RSUD Dr. H. Chasan Boesoerie", type: "Rumah Sakit Umum", address: "Jl. Cempaka No.1, Ternate" }
+            ],
+
+            // PAPUA
+            'Jayapura': [
+                { name: "RSUD Jayapura", type: "Rumah Sakit Umum", address: "Jl. Kesehatan No.1, Jayapura" },
+                { name: "RS Marthen Indey", type: "Rumah Sakit", address: "Jl. Raya Sentani, Jayapura" },
+                { name: "RS Bhayangkara", type: "Rumah Sakit", address: "Jl. Sam Ratulangi No.1, Jayapura" }
+            ],
+            'Merauke': [
+                { name: "RSUD Merauke", type: "Rumah Sakit Umum", address: "Jl. Gajah Mada No.1, Merauke" }
+            ],
+            'Biak Numfor': [
+                { name: "RSUD Biak", type: "Rumah Sakit Umum", address: "Jl. Dr. Sam Ratulangi No.1, Biak" }
+            ],
+
+            // PAPUA BARAT
+            'Manokwari': [
+                { name: "RSUD Manokwari", type: "Rumah Sakit Umum", address: "Jl. Siliwangi No.1, Manokwari" }
+            ],
+
+            // PAPUA BARAT DAYA
+            'Sorong': [
+                { name: "RSUD Sorong", type: "Rumah Sakit Umum", address: "Jl. Kesehatan No.36, Sorong" },
+                { name: "RS Remu", type: "Rumah Sakit", address: "Jl. Jend. Basuki Rahmat No.1, Sorong" }
+            ]
+        };
+
+        // Database lengkap penyakit dan gejala berdasarkan ICD-10 dengan bobot gejala
+        const diseases = [
+            {
+                name: "Influenza (Flu)",
+                icd10: "J10-J11",
+                symptoms: [
+                    {name: "demam", weight: 0.8},
+                    {name: "batuk", weight: 0.7},
+                    {name: "pilek", weight: 0.6},
+                    {name: "sakit tenggorokan", weight: 0.6},
+                    {name: "nyeri otot", weight: 0.5},
+                    {name: "lemas", weight: 0.4},
+                    {name: "sakit kepala", weight: 0.4}
+                ],
+                risk: "rendah",
+                description: "Infeksi virus yang menyerang sistem pernapasan.",
+                commonIn: ["all"],
+                ageGroup: ["all"]
+            },
+            {
+                name: "Pneumonia",
+                icd10: "J18",
+                symptoms: [
+                    {name: "demam tinggi", weight: 0.9},
+                    {name: "batuk berdahak", weight: 0.8},
+                    {name: "sesak napas", weight: 0.9},
+                    {name: "nyeri dada", weight: 0.7},
+                    {name: "lemas", weight: 0.6},
+                    {name: "berkeringat", weight: 0.5},
+                    {name: "menggigil", weight: 0.5}
+                ],
+                risk: "tinggi",
+                description: "Infeksi yang menyebabkan peradangan pada kantung udara di paru-paru.",
+                commonIn: ["all"],
+                ageGroup: ["child", "elderly"]
+            },
+            {
+                name: "COVID-19",
+                icd10: "U07.1",
+                symptoms: [
+                    {name: "demam", weight: 0.8},
+                    {name: "batuk kering", weight: 0.8},
+                    {name: "sesak napas", weight: 0.7},
+                    {name: "kelelahan", weight: 0.6},
+                    {name: "nyeri otot", weight: 0.5},
+                    {name: "hilang indra penciuman", weight: 0.9},
+                    {name: "hilang indra perasa", weight: 0.9},
+                    {name: "sakit tenggorokan", weight: 0.4},
+                    {name: "diare", weight: 0.3}
+                ],
+                risk: "tinggi",
+                description: "Penyakit pernapasan yang disebabkan oleh virus SARS-CoV-2.",
+                commonIn: ["all"],
+                ageGroup: ["all"]
+            },
+            {
+                name: "Hipertensi",
+                icd10: "I10",
+                symptoms: [
+                    {name: "sakit kepala", weight: 0.7},
+                    {name: "pusing", weight: 0.6},
+                    {name: "mimisan", weight: 0.4},
+                    {name: "penglihatan kabur", weight: 0.5},
+                    {name: "nyeri dada", weight: 0.6},
+                    {name: "sesak napas", weight: 0.5},
+                    {name: "jantung berdebar", weight: 0.5}
+                ],
+                risk: "sedang",
+                description: "Kondisi ketika tekanan darah terhadap dinding arteri terlalu tinggi.",
+                commonIn: ["adult", "elderly"],
+                ageGroup: ["adult", "elderly"]
+            },
+            {
+                name: "Diabetes Melitus Tipe 2",
+                icd10: "E11",
+                symptoms: [
+                    {name: "sering haus", weight: 0.8},
+                    {name: "sering buang air kecil", weight: 0.8},
+                    {name: "lapar berlebihan", weight: 0.6},
+                    {name: "penurunan berat badan", weight: 0.7},
+                    {name: "kelelahan", weight: 0.5},
+                    {name: "penglihatan kabur", weight: 0.5},
+                    {name: "luka sulit sembuh", weight: 0.6}
+                ],
+                risk: "sedang",
+                description: "Kondisi kronis yang mempengaruhi cara tubuh memproses gula darah.",
+                commonIn: ["adult", "elderly"],
+                ageGroup: ["adult", "elderly"]
+            },
+            {
+                name: "Gastritis",
+                icd10: "K29",
+                symptoms: [
+                    {name: "nyeri ulu hati", weight: 0.9},
+                    {name: "mual", weight: 0.7},
+                    {name: "muntah", weight: 0.6},
+                    {name: "perut kembung", weight: 0.5},
+                    {name: "cepat kenyang", weight: 0.4},
+                    {name: "nafsu makan menurun", weight: 0.5}
+                ],
+                risk: "rendah",
+                description: "Peradangan pada lapisan lambung.",
+                commonIn: ["all"],
+                ageGroup: ["adult"]
+            },
+            {
+                name: "Infeksi Saluran Kemih (ISK)",
+                icd10: "N39.0",
+                symptoms: [
+                    {name: "nyeri saat buang air kecil", weight: 0.9},
+                    {name: "sering buang air kecil", weight: 0.8},
+                    {name: "anyang-anyangan", weight: 0.7},
+                    {name: "nyeri panggul", weight: 0.6},
+                    {name: "demam", weight: 0.5},
+                    {name: "air kencing keruh", weight: 0.6}
+                ],
+                risk: "sedang",
+                description: "Infeksi pada bagian mana pun dari sistem kemih.",
+                commonIn: ["female"],
+                ageGroup: ["adult"]
+            },
+            {
+                name: "Tifus",
+                icd10: "A01.0",
+                symptoms: [
+                    {name: "demam tinggi", weight: 0.9},
+                    {name: "sakit kepala", weight: 0.7},
+                    {name: "nyeri perut", weight: 0.6},
+                    {name: "diare atau sembelit", weight: 0.5},
+                    {name: "ruam", weight: 0.4},
+                    {name: "lemas", weight: 0.5}
+                ],
+                risk: "sedang",
+                description: "Infeksi bakteri Salmonella typhi yang menyebar melalui makanan dan air terkontaminasi.",
+                commonIn: ["all"],
+                ageGroup: ["all"]
+            },
+            {
+                name: "Dengue (DBD)",
+                icd10: "A91",
+                symptoms: [
+                    {name: "demam tinggi mendadak", weight: 0.9},
+                    {name: "sakit kepala berat", weight: 0.8},
+                    {name: "nyeri belakang mata", weight: 0.7},
+                    {name: "nyeri otot dan sendi", weight: 0.7},
+                    {name: "mual", weight: 0.5},
+                    {name: "muntah", weight: 0.5},
+                    {name: "ruam", weight: 0.6},
+                    {name: "perdarahan ringan", weight: 0.8}
+                ],
+                risk: "tinggi",
+                description: "Penyakit yang ditularkan melalui gigitan nyamuk Aedes aegypti.",
+                commonIn: ["all"],
+                ageGroup: ["all"]
+            },
+            {
+                name: "Tuberkulosis (TB)",
+                icd10: "A15",
+                symptoms: [
+                    {name: "batuk berdahak lebih dari 2 minggu", weight: 0.9},
+                    {name: "batuk darah", weight: 0.8},
+                    {name: "nyeri dada", weight: 0.6},
+                    {name: "berkeringat malam", weight: 0.7},
+                    {name: "penurunan berat badan", weight: 0.7},
+                    {name: "demam ringan", weight: 0.5},
+                    {name: "kelelahan", weight: 0.5}
+                ],
+                risk: "tinggi",
+                description: "Penyakit menular yang umumnya menyerang paru-paru.",
+                commonIn: ["all"],
+                ageGroup: ["all"]
+            },
+            {
+                name: "Stroke",
+                icd10: "I63",
+                symptoms: [
+                    {name: "kelemahan wajah, lengan, atau kaki secara tiba-tiba", weight: 0.9},
+                    {name: "kebingungan", weight: 0.7},
+                    {name: "kesulitan bicara", weight: 0.8},
+                    {name: "penglihatan kabur", weight: 0.6},
+                    {name: "sakit kepala berat", weight: 0.7},
+                    {name: "kehilangan keseimbangan", weight: 0.7}
+                ],
+                risk: "tinggi",
+                description: "Kondisi darurat medis yang terjadi ketika aliran darah ke otak terganggu.",
+                commonIn: ["all"],
+                ageGroup: ["elderly"]
+            },
+            {
+                name: "Serangan Jantung",
+                icd10: "I21",
+                symptoms: [
+                    {name: "nyeri dada", weight: 0.9},
+                    {name: "sesak napas", weight: 0.8},
+                    {name: "mual", weight: 0.5},
+                    {name: "muntah", weight: 0.4},
+                    {name: "keringat dingin", weight: 0.6},
+                    {name: "pusing", weight: 0.5},
+                    {name: "nyeri menjalar ke lengan", weight: 0.7}
+                ],
+                risk: "tinggi",
+                description: "Kondisi darurat medis ketika aliran darah ke jantung tersumbat.",
+                commonIn: ["all"],
+                ageGroup: ["adult", "elderly"]
+            },
+            {
+                name: "Asma",
+                icd10: "J45",
+                symptoms: [
+                    {name: "sesak napas", weight: 0.9},
+                    {name: "mengi", weight: 0.8},
+                    {name: "batuk", weight: 0.7},
+                    {name: "dada terasa sesak", weight: 0.7},
+                    {name: "sulit tidur karena sesak", weight: 0.6}
+                ],
+                risk: "sedang",
+                description: "Penyakit kronis yang menyebabkan peradangan dan penyempitan saluran pernapasan.",
+                commonIn: ["all"],
+                ageGroup: ["all"]
+            },
+            {
+                name: "Artritis Reumatoid",
+                icd10: "M05",
+                symptoms: [
+                    {name: "nyeri sendi", weight: 0.9},
+                    {name: "kaku sendi", weight: 0.8},
+                    {name: "pembengkakan sendi", weight: 0.7},
+                    {name: "kelelahan", weight: 0.5},
+                    {name: "demam ringan", weight: 0.4}
+                ],
+                risk: "sedang",
+                description: "Penyakit autoimun yang menyebabkan peradangan pada sendi.",
+                commonIn: ["all"],
+                ageGroup: ["adult", "elderly"]
+            },
+            {
+                name: "Migrain",
+                icd10: "G43",
+                symptoms: [
+                    {name: "sakit kepala sebelah", weight: 0.9},
+                    {name: "mual", weight: 0.6},
+                    {name: "muntah", weight: 0.5},
+                    {name: "sensitif terhadap cahaya", weight: 0.7},
+                    {name: "sensitif terhadap suara", weight: 0.6}
+                ],
+                risk: "rendah",
+                description: "Sakit kepala berdenyut yang biasanya mempengaruhi satu sisi kepala.",
+                commonIn: ["all"],
+                ageGroup: ["adult"]
+            },
+            {
+                name: "Vertigo",
+                icd10: "H81",
+                symptoms: [
+                    {name: "pusing berputar", weight: 0.9},
+                    {name: "kehilangan keseimbangan", weight: 0.7},
+                    {name: "mual", weight: 0.6},
+                    {name: "muntah", weight: 0.5},
+                    {name: "gerakan mata abnormal", weight: 0.5}
+                ],
+                risk: "rendah",
+                description: "Sensasi berputar yang sering disertai mual dan masalah keseimbangan.",
+                commonIn: ["all"],
+                ageGroup: ["adult", "elderly"]
+            }
+        ];
+
+        // Daftar gejala untuk autocomplete
+        const symptomList = [
+            "demam", "batuk", "pilek", "sakit tenggorokan", "sesak napas", "nyeri dada", 
+            "sakit kepala", "pusing", "mual", "muntah", "diare", "sembelit", "nyeri perut",
+            "nyeri otot", "lemas", "kelelahan", "berkeringat", "menggigil", "ruam", 
+            "gatal", "pembengkakan", "penurunan berat badan", "nafsu makan menurun",
+            "sulit tidur", "gangguan penglihatan", "telinga berdenging", "hilang pendengaran",
+            "nyeri sendi", "kaku sendi", "kesemutan", "mati rasa", "kejang", "pingsan",
+            "perdarahan", "memar", "palpitasi", "jantung berdebar", "tekanan darah tinggi",
+            "tekanan darah rendah", "gula darah tinggi", "gula darah rendah", "sering buang air kecil",
+            "anyang-anyangan", "nyeri saat buang air kecil", "nyeri punggung", "nyeri leher",
+            "demam tinggi", "batuk berdahak", "batuk kering", "batuk darah", "hilang indra penciuman",
+            "hilang indra perasa", "nyeri ulu hati", "perut kembung", "sering haus", "lapar berlebihan",
+            "luka sulit sembuh", "air kencing keruh", "nyeri panggul", "kebingungan", "kesulitan bicara",
+            "kehilangan keseimbangan", "mengi", "dada terasa sesak", "keringat dingin", "nyeri menjalar ke lengan",
+            "sakit kepala sebelah", "sensitif terhadap cahaya", "sensitif terhadap suara", "pusing berputar",
+            "gerakan mata abnormal"
+        ];
+
+        // Fungsi untuk mengupdate opsi kabupaten/kota berdasarkan provinsi yang dipilih
+        function updateRegencies() {
+            const provinceSelect = document.getElementById('province');
+            const regencySelect = document.getElementById('regency');
+            
+            const province = provinceSelect.value;
+            
+            // Reset opsi kabupaten/kota
+            regencySelect.innerHTML = '<option value="">Pilih Kabupaten/Kota</option>';
+            
+            if (province && regenciesByProvince[province]) {
+                // Tambahkan opsi kabupaten/kota untuk provinsi yang dipilih
+                regenciesByProvince[province].forEach(regency => {
+                    const option = document.createElement('option');
+                    option.value = regency;
+                    option.textContent = regency;
+                    regencySelect.appendChild(option);
+                });
+            }
+        }
+
+        // Event listener untuk perubahan pilihan provinsi
+        document.addEventListener('DOMContentLoaded', function() {
+            const provinceSelect = document.getElementById('province');
+            
+            if (provinceSelect) {
+                provinceSelect.addEventListener('change', updateRegencies);
+            }
+        });
+
+        // Fungsi untuk scroll ke bagian yang berbeda
+        function scrollToTop() {
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        function scrollToServices() {
+            document.getElementById('services').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToScreening() {
+            document.getElementById('screening').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        function scrollToAbout() {
+            document.getElementById('about').scrollIntoView({ behavior: 'smooth' });
+        }
+
+        // Fungsi untuk memproses skrining
+        function processScreening() {
+            const name = document.getElementById('name').value;
+            const age = parseInt(document.getElementById('age').value);
+            const gender = document.getElementById('gender').value;
+            const province = document.getElementById('province').value;
+            const regency = document.getElementById('regency').value;
+            const symptomsText = document.getElementById('symptoms').value.toLowerCase();
+            const duration = document.getElementById('duration').value;
+            const severity = document.getElementById('severity').value;
+            const history = document.getElementById('history').value;
+            
+            // Validasi form
+            if (!name || !age || !gender || !province || !regency || !symptomsText || !duration || !severity) {
+                alert('Harap isi semua field yang diperlukan');
+                return;
+            }
+            
+            // Tampilkan loading
+            document.getElementById('loading').classList.remove('hidden');
+            document.getElementById('resultContent').innerHTML = '';
+            
+            // Simulasi proses AI
+            setTimeout(() => {
+                // Analisis gejala dengan algoritma lebih akurat
+                const riskLevel = analyzeRisk(symptomsText, age, gender, duration, severity);
+                const matchedDiseases = matchDiseasesAdvanced(symptomsText, age, gender, duration, severity);
+                
+                // Tampilkan hasil
+                displayAdvancedResult(name, age, gender, province, regency, symptomsText, history, duration, severity, riskLevel, matchedDiseases);
+                
+                // Sembunyikan loading
+                document.getElementById('loading').classList.add('hidden');
+            }, 2000);
+        }
+        
+        // Fungsi untuk menganalisis tingkat risiko
+        function analyzeRisk(symptomsText, age, gender, duration, severity) {
+            const emergencySymptoms = [
+                "sesak napas", "nyeri dada", "pingsan", "kejang", "kelumpuhan", 
+                "perdarahan hebat", "nyeri perut hebat", "sakit kepala berat",
+                "penurunan kesadaran", "gangguan penglihatan mendadak", "batuk darah",
+                "muntah darah", "bab hitam", "nyeri menjalar ke lengan"
+            ];
+            
+            const highRiskSymptoms = [
+                "demam tinggi", "muntah terus menerus", "penurunan berat badan drastis", 
+                "pembengkakan kaki", "jantung berdebar", "luka sulit sembuh",
+                "kehilangan keseimbangan", "kesulitan bicara", "kebingungan"
+            ];
+            
+            // Cek gejala darurat
+            for (const symptom of emergencySymptoms) {
+                if (symptomsText.includes(symptom)) {
+                    return "tinggi";
+                }
+            }
+            
+            // Cek gejala risiko tinggi
+            for (const symptom of highRiskSymptoms) {
+                if (symptomsText.includes(symptom)) {
+                    return "tinggi";
+                }
+            }
+            
+            // Pertimbangkan faktor usia, durasi, dan keparahan
+            let riskScore = 0;
+            
+            // Faktor usia
+            if (age < 5 || age > 60) riskScore += 1;
+            
+            // Faktor durasi
+            if (duration >= 4) riskScore += 1; // Gejala lebih dari 1 minggu
+            
+            // Faktor keparahan
+            if (severity >= 3) riskScore += 1; // Gejala berat
+            
+            if (riskScore >= 2) return "sedang";
+            return "rendah";
+        }
+        
+        // Fungsi untuk mencocokkan gejala dengan penyakit
+        function matchDiseasesAdvanced(symptomsText, age, gender, duration, severity) {
+            const matches = [];
+            const userSymptoms = extractSymptoms(symptomsText);
+            
+            diseases.forEach(disease => {
+                // Filter berdasarkan usia dan jenis kelamin jika tersedia
+                if (disease.ageGroup && disease.ageGroup.length > 0) {
+                    const ageGroup = getAgeGroup(age);
+                    if (!disease.ageGroup.includes(ageGroup) && !disease.ageGroup.includes("all")) return;
+                }
+                
+                if (disease.commonIn && disease.commonIn.length > 0 && !disease.commonIn.includes("all")) {
+                    if (!disease.commonIn.includes(gender)) return;
+                }
+                
+                let matchScore = 0;
+                let maxPossibleScore = 0;
+                const matchedSymptoms = [];
+                
+                disease.symptoms.forEach(symptom => {
+                    maxPossibleScore += symptom.weight;
+                    
+                    if (userSymptoms.includes(symptom.name)) {
+                        matchScore += symptom.weight;
+                        matchedSymptoms.push(symptom.name);
+                    }
+                });
+                
+                // Hitung persentase kecocokan dengan mempertimbangkan bobot gejala
+                const matchPercentage = maxPossibleScore > 0 ? (matchScore / maxPossibleScore) * 100 : 0;
+                
+                if (matchPercentage >= 50) {
+                    // Tambahkan bonus berdasarkan durasi dan keparahan
+                    let bonus = 0;
+                    if (duration >= 3) bonus += 5; // Gejala lebih dari 4 hari
+                    if (severity >= 2) bonus += 5; // Gejala sedang atau berat
+                    
+                    matches.push({
+                        disease: disease,
+                        matchPercentage: Math.min(matchPercentage + bonus, 100),
+                        matchedSymptoms: matchedSymptoms
+                    });
+                }
+            });
+            
+            // Urutkan berdasarkan persentase kecocokan tertinggi
+            matches.sort((a, b) => b.matchPercentage - a.matchPercentage);
+            
+            // Batasi hanya 3 penyakit dengan kecocokan tertinggi
+            return matches.slice(0, 3);
+        }
+        
+        // Fungsi untuk mengekstrak gejala dari teks input pengguna
+        function extractSymptoms(text) {
+            const foundSymptoms = [];
+            for (const symptom of symptomList) {
+                if (text.includes(symptom)) {
+                    foundSymptoms.push(symptom);
+                }
+            }
+            return foundSymptoms;
+        }
+        
+        // Fungsi untuk menentukan kelompok usia
+        function getAgeGroup(age) {
+            if (age <= 12) return "child";
+            if (age <= 17) return "teen";
+            if (age <= 60) return "adult";
+            return "elderly";
+        }
+        
+        // Fungsi untuk menampilkan hasil dengan informasi lebih detail
+        function displayAdvancedResult(name, age, gender, province, regency, symptomsText, history, duration, severity, riskLevel, matchedDiseases) {
+            const resultDiv = document.getElementById('resultContent');
+            let riskClass = '';
+            let riskText = '';
+            
+            switch(riskLevel) {
+                case "rendah":
+                    riskClass = "risk-low";
+                    riskText = "Risiko Rendah";
+                    break;
+                case "sedang":
+                    riskClass = "risk-medium";
+                    riskText = "Risiko Sedang";
+                    break;
+                case "tinggi":
+                    riskClass = "risk-high";
+                    riskText = "Risiko Tinggi";
+                    break;
+            }
+            
+            let resultHTML = `
+                <div class="${riskClass} risk-level">${riskText}</div>
+                <h4>Halo, ${name} (${age} tahun, ${gender === 'male' ? 'Laki-laki' : 'Perempuan'})</h4>
+                <p>Berdasarkan gejala yang Anda laporkan, berikut hasil analisis SahabatSehat AI:</p>
+                <p><strong>Gejala:</strong> ${symptomsText}</p>
+                <p><strong>Durasi:</strong> ${getDurationText(duration)}</p>
+                <p><strong>Keparahan:</strong> ${getSeverityText(severity)}</p>
+            `;
+            
+            if (history) {
+                resultHTML += `<p><strong>Riwayat:</strong> ${history}</p>`;
+            }
+            
+            if (matchedDiseases.length > 0) {
+                resultHTML += `<h5>Kemungkinan Penyakit (Berdasarkan ICD-10):</h5>`;
+                
+                matchedDiseases.forEach(match => {
+                    const confidenceClass = getConfidenceClass(match.matchPercentage);
+                    const confidenceText = getConfidenceText(match.matchPercentage);
+                    
+                    resultHTML += `
+                        <div class="disease-item">
+                            <div class="disease-name">
+                                ${match.disease.name} (${match.disease.icd10})
+                                <span class="confidence-badge ${confidenceClass}">${confidenceText}</span>
+                            </div>
+                            <div class="progress-bar">
+                                <div class="progress-fill" style="width: ${match.matchPercentage}%"></div>
+                            </div>
+                            <div class="disease-match">Kecocokan: ${Math.round(match.matchPercentage)}%</div>
+                            <p style="font-size: 0.9rem; margin-top: 5px;">${match.disease.description}</p>
+                            <div style="margin-top: 8px;">
+                                <strong>Gejala yang cocok:</strong>
+                                ${match.matchedSymptoms.map(symptom => `<span class="symptom-tag matched-symptom">${symptom}</span>`).join('')}
+                            </div>
+                        </div>
+                    `;
+                });
+            } else {
+                resultHTML += `<p>Tidak ditemukan penyakit yang sesuai dengan gejala yang dijelaskan. Silakan periksakan diri ke dokter untuk diagnosis yang lebih akurat.</p>`;
+            }
+            
+            // Rekomendasi berdasarkan tingkat risiko
+            if (riskLevel === "rendah") {
+                resultHTML += `
+                    <div style="margin-top: 20px;">
+                        <h5>Rekomendasi:</h5>
+                        <p>Kondisi Anda relatif stabil. Disarankan untuk:</p>
+                        <ul>
+                            <li>Istirahat yang cukup</li>
+                            <li>Minum air putih yang banyak</li>
+                            <li>Mengonsumsi makanan bergizi</li>
+                            <li>Memantau gejala secara berkala</li>
+                        </ul>
+                        <p>Jika gejala memburuk dalam 2-3 hari, silakan periksa ke fasilitas kesehatan.</p>
+                    </div>
+                `;
+            } else if (riskLevel === "sedang" || riskLevel === "tinggi") {
+                // Tampilkan rujukan faskes untuk risiko sedang dan tinggi
+                resultHTML += `
+                    <div style="margin-top: 20px;">
+                        <h5>Rekomendasi:</h5>
+                        <p>Kondisi Anda memerlukan evaluasi medis. Disarankan untuk:</p>
+                        <ul>
+                            <li>Segera memeriksakan diri ke fasilitas kesehatan</li>
+                            <li>Menghindari aktivitas berat</li>
+                            <li>Mengonsumsi obat sesuai resep dokter</li>
+                        </ul>
+                    </div>
+                    <div class="referral-info">
+                        <h5>Rujukan Faskes Terdekat di ${regency}, ${getProvinceName(province)}:</h5>
+                        ${generateReferral(regency, province)}
+                    </div>
+                `;
+                
+                if (riskLevel === "tinggi") {
+                    resultHTML += `
+                        <div class="emergency-alert">
+                            <h5><i class="fas fa-exclamation-triangle"></i> PERINGATAN DARURAT!</h5>
+                            <p style="color: var(--danger); font-weight: bold;">Kondisi Anda berisiko tinggi dan memerlukan penanganan segera!</p>
+                            <p>Segera kunjungi fasilitas kesehatan terdekat atau hubungi layanan darurat.</p>
+                            <ul>
+                                <li>Jangan menunda penanganan medis</li>
+                                <li>Jika mengalami sesak napas berat, segera hubungi 112</li>
+                                <li>Tetap tenang dan mintalah bantuan orang sekitar</li>
+                            </ul>
+                        </div>
+                        <div class="queue-number">
+                            <i class="fas fa-phone"></i> Hubungi 112 untuk Bantuan Darurat
+                        </div>
+                    `;
+                }
+            }
+            
+            // Tambahkan tab untuk informasi tambahan
+            resultHTML += `
+                <div class="tab-container">
+                    <div class="tabs">
+                        <div class="tab active" onclick="switchTab(this, 'tips')">Tips Kesehatan</div>
+                        <div class="tab" onclick="switchTab(this, 'pencegahan')">Pencegahan</div>
+                        <div class="tab" onclick="switchTab(this, 'pengobatan')">Pengobatan</div>
+                    </div>
+                    <div id="tips" class="tab-content active">
+                        <h6>Tips Menjaga Kesehatan:</h6>
+                        <ul>
+                            <li>Konsumsi makanan bergizi seimbang</li>
+                            <li>Olahraga teratur minimal 30 menit per hari</li>
+                            <li>Istirahat yang cukup (7-8 jam per hari)</li>
+                            <li>Minum air putih minimal 8 gelas per hari</li>
+                            <li>Kelola stres dengan baik</li>
+                        </ul>
+                    </div>
+                    <div id="pencegahan" class="tab-content">
+                        <h6>Langkah Pencegahan:</h6>
+                        <ul>
+                            <li>Cuci tangan secara teratur dengan sabun</li>
+                            <li>Gunakan masker di tempat umum</li>
+                            <li>Hindari kontak dengan orang yang sakit</li>
+                            <li>Lakukan vaksinasi sesuai jadwal</li>
+                            <li>Periksa kesehatan secara berkala</li>
+                        </ul>
+                    </div>
+                    <div id="pengobatan" class="tab-content">
+                        <h6>Pengobatan Umum:</h6>
+                        <ul>
+                            <li>Ikuti anjuran dokter dengan tepat</li>
+                            <li>Habiskan obat sesuai resep</li>
+                            <li>Jangan mengonsumsi obat tanpa resep dokter</li>
+                            <li>Laporkan efek samping obat ke dokter</li>
+                            <li>Kontrol secara berkala jika menderita penyakit kronis</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+            
+            resultDiv.innerHTML = resultHTML;
+        }
+        
+        // Fungsi untuk mendapatkan teks durasi
+        function getDurationText(duration) {
+            const durationTexts = {
+                "1": "Kurang dari 24 jam",
+                "2": "1-3 hari",
+                "3": "4-7 hari",
+                "4": "Lebih dari 1 minggu",
+                "5": "Lebih dari 1 bulan"
+            };
+            return durationTexts[duration] || "Tidak diketahui";
+        }
+        
+        // Fungsi untuk mendapatkan teks keparahan
+        function getSeverityText(severity) {
+            const severityTexts = {
+                "1": "Ringan",
+                "2": "Sedang",
+                "3": "Berat"
+            };
+            return severityTexts[severity] || "Tidak diketahui";
+        }
+        
+        // Fungsi untuk mendapatkan kelas confidence
+        function getConfidenceClass(percentage) {
+            if (percentage >= 70) return "confidence-high";
+            if (percentage >= 40) return "confidence-medium";
+            return "confidence-low";
+        }
+        
+        // Fungsi untuk mendapatkan teks confidence
+        function getConfidenceText(percentage) {
+            if (percentage >= 70) return "Tinggi";
+            if (percentage >= 40) return "Sedang";
+            return "Rendah";
+        }
+        
+        // Fungsi untuk mendapatkan nama provinsi
+        function getProvinceName(provinceId) {
+            const provinceNames = {
+                'aceh': 'Aceh',
+                'sumatera-utara': 'Sumatera Utara',
+                'sumatera-barat': 'Sumatera Barat',
+                'riau': 'Riau',
+                'kepulauan-riau': 'Kepulauan Riau',
+                'jambi': 'Jambi',
+                'bengkulu': 'Bengkulu',
+                'sumatera-selatan': 'Sumatera Selatan',
+                'kepulauan-bangka-belitung': 'Kepulauan Bangka Belitung',
+                'lampung': 'Lampung',
+                'banten': 'Banten',
+                'dki-jakarta': 'DKI Jakarta',
+                'jawa-barat': 'Jawa Barat',
+                'jawa-tengah': 'Jawa Tengah',
+                'di-yogyakarta': 'DI Yogyakarta',
+                'jawa-timur': 'Jawa Timur',
+                'bali': 'Bali',
+                'nusa-tenggara-barat': 'Nusa Tenggara Barat',
+                'nusa-tenggara-timur': 'Nusa Tenggara Timur',
+                'kalimantan-barat': 'Kalimantan Barat',
+                'kalimantan-tengah': 'Kalimantan Tengah',
+                'kalimantan-selatan': 'Kalimantan Selatan',
+                'kalimantan-timur': 'Kalimantan Timur',
+                'kalimantan-utara': 'Kalimantan Utara',
+                'gorontalo': 'Gorontalo',
+                'sulawesi-barat': 'Sulawesi Barat',
+                'sulawesi-selatan': 'Sulawesi Selatan',
+                'sulawesi-tenggara': 'Sulawesi Tenggara',
+                'sulawesi-tengah': 'Sulawesi Tengah',
+                'sulawesi-utara': 'Sulawesi Utara',
+                'maluku': 'Maluku',
+                'maluku-utara': 'Maluku Utara',
+                'papua-barat-daya': 'Papua Barat Daya',
+                'papua-barat': 'Papua Barat',
+                'papua': 'Papua',
+                'papua-tengah': 'Papua Tengah',
+                'papua-pegunungan': 'Papua Pegunungan',
+                'papua-selatan': 'Papua Selatan'
+            };
+            return provinceNames[provinceId] || provinceId;
+        }
+        
+        // Fungsi untuk menghasilkan rujukan dengan nomor antrian - VERSI DIPERBAIKI LENGKAP
+        function generateReferral(regency, province) {
+            let referralHTML = '';
+            
+            // Jika ada fasilitas kesehatan di kabupaten/kota tersebut
+            if (facilities[regency] && facilities[regency].length > 0) {
+                const facilityList = facilities[regency];
+                
+                facilityList.forEach(facility => {
+                    const queueNumber = Math.floor(Math.random() * 50) + 1;
+                    const waitTime = Math.floor(Math.random() * 120) + 15; // Estimasi waktu tunggu 15-135 menit
+                    
+                    referralHTML += `
+                        <div class="facility-item">
+                            <div class="facility-name">${facility.name}</div>
+                            <div class="facility-type">${facility.type}</div>
+                            <div class="facility-address">${facility.address}</div>
+                            <div class="queue-info">
+                                <div class="queue-number">No. Antrean BPJS: <strong>${queueNumber}</strong></div>
+                                <div class="wait-time">Perkiraan tunggu: <strong>${waitTime} menit</strong></div>
+                            </div>
+                        </div>
+                    `;
+                });
+                
+                // Tambahkan informasi tambahan untuk faskes yang tersedia
+                referralHTML += `
+                    <div class="referral-info">
+                        <h5>Informasi Penting:</h5>
+                        <ul>
+                            <li>Tunjukkan hasil skrining ini kepada petugas kesehatan</li>
+                            <li>Bawa kartu BPJS dan KTP asli</li>
+                            <li>Datang lebih awal dari jam buka untuk proses administrasi</li>
+                            <li>Jika kondisi memburuk saat menunggu, segera laporkan ke petugas</li>
+                        </ul>
+                    </div>
+                `;
+            } else {
+                // Jika tidak ada data faskes di kabupaten/kota, tampilkan rujukan alternatif
+                const provinceName = getProvinceName(province);
+                
+                referralHTML = `
+                    <div class="emergency-alert">
+                        <h5><i class="fas fa-exclamation-triangle"></i> INFORMASI RUJUKAN</h5>
+                        <p>Data faskes spesifik untuk ${regency} sedang diperbarui. Berikut alternatif rujukan terdekat:</p>
+                    </div>
+                    
+                    <div class="facility-item">
+                        <div class="facility-name">PUSKESMAS TERDEKAT DI WILAYAH ${regency.toUpperCase()}</div>
+                        <div class="facility-type">Pusat Kesehatan Masyarakat</div>
+                        <div class="facility-address">Jl. Raya Pusat Kota, ${regency}, ${provinceName}</div>
+                        <div class="queue-info">
+                            <div class="queue-number">No. Antrean BPJS: <strong>1-15</strong> (Prioritas)</div>
+                            <div class="wait-time">Perkiraan tunggu: <strong>15-45 menit</strong></div>
+                        </div>
+                    </div>
+                    
+                    <div class="facility-item">
+                        <div class="facility-name">KLINIK UTAMA/PRATAMA TERDEKAT</div>
+                        <div class="facility-type">Klinik Swasta Mitra BPJS</div>
+                        <div class="facility-address">Area ${regency}, ${provinceName}</div>
+                        <div class="queue-info">
+                            <div class="queue-number">No. Antrean BPJS: <strong>16-30</strong></div>
+                            <div class="wait-time">Perkiraan tunggu: <strong>30-60 menit</strong></div>
+                        </div>
+                    </div>
+                    
+                    <div class="facility-item">
+                        <div class="facility-name">RUMAH SAKIT DAERAH TERDEKAT</div>
+                        <div class="facility-type">Rumah Sakit Umum Daerah</div>
+                        <div class="facility-address">Ibukota Kabupaten/Kota Terdekat, ${provinceName}</div>
+                        <div class="queue-info">
+                            <div class="queue-number">No. Antrean BPJS: <strong>31-50</strong></div>
+                            <div class="wait-time">Perkiraan tunggu: <strong>60-120 menit</strong></div>
+                        </div>
+                    </div>
+                    
+                    <div class="referral-info">
+                        <h5>Langkah-Langkah Penting:</h5>
+                        <ol>
+                            <li><strong>Segera kunjungi Puskesmas terdekat</strong> di ${regency} dengan menunjukkan hasil skrining ini</li>
+                            <li>Gunakan <strong>kartu BPJS aktif</strong> untuk mendapatkan layanan</li>
+                            <li>Jika kondisi mendesak atau memburuk, <strong>hubungi layanan darurat 112</strong></li>
+                            <li>Untuk informasi lebih lanjut, hubungi <strong>Hotline BPJS Kesehatan: 165</strong></li>
+                        </ol>
+                        
+                        <div style="margin-top: 15px; padding: 10px; background: #E1F5FE; border-radius: 4px;">
+                            <h6 style="margin-bottom: 8px; color: #01579B;">Tips Mendapatkan Layanan Cepat:</h6>
+                            <ul style="margin-bottom: 0;">
+                                <li>Datang pada jam buka (07.00-14.00 untuk Puskesmas)</li>
+                                <li>Bawa semua dokumen asli (KTP, Kartu BPJS, KK)</li>
+                                <li>Informasikan kondisi darurat kepada petugas</li>
+                                <li>Gunakan fasilitas telemedicine jika tersedia</li>
+                            </ul>
+                        </div>
+                    </div>
+                    
+                    <div class="emergency-alert" style="margin-top: 15px;">
+                        <h5><i class="fas fa-ambulance"></i> LAYANAN DARURAT 24 JAM</h5>
+                        <p>Jika mengalami gejala darurat seperti sesak napas berat, nyeri dada hebat, atau penurunan kesadaran:</p>
+                        <div style="text-align: center; margin: 10px 0;">
+                            <div style="font-size: 1.5rem; font-weight: bold; color: var(--danger);">HUBUNGI 112 ATAU 119</div>
+                            <p>Layanan Ambulans dan Gawat Darurat</p>
+                        </div>
+                    </div>
+                `;
+            }
+            
+            return referralHTML;
+        }
+        
+        // Fungsi untuk autocomplete gejala
+        document.getElementById('symptoms').addEventListener('input', function() {
+            const input = this.value.toLowerCase();
+            const suggestions = document.getElementById('symptomSuggestions');
+            
+            if (input.length < 2) {
+                suggestions.style.display = 'none';
+                return;
+            }
+            
+            const filteredSymptoms = symptomList.filter(symptom => 
+                symptom.includes(input)
+            );
+            
+            if (filteredSymptoms.length > 0) {
+                suggestions.innerHTML = '';
+                filteredSymptoms.forEach(symptom => {
+                    const div = document.createElement('div');
+                    div.className = 'symptom-item';
+                    div.textContent = symptom;
+                    div.addEventListener('click', function() {
+                        document.getElementById('symptoms').value += (document.getElementById('symptoms').value ? ', ' : '') + symptom;
+                        suggestions.style.display = 'none';
+                    });
+                    suggestions.appendChild(div);
+                });
+                suggestions.style.display = 'block';
+            } else {
+                suggestions.style.display = 'none';
+            }
+        });
+        
+        // Sembunyikan suggestions ketika klik di luar
+        document.addEventListener('click', function(e) {
+            if (e.target.id !== 'symptoms') {
+                document.getElementById('symptomSuggestions').style.display = 'none';
+            }
+        });
+        
+        // Fungsi untuk beralih tab
+        function switchTab(clickedTab, tabId) {
+            // Hapus kelas active dari semua tab dan konten
+            const tabs = document.querySelectorAll('.tab');
+            const tabContents = document.querySelectorAll('.tab-content');
+            
+            tabs.forEach(tab => tab.classList.remove('active'));
+            tabContents.forEach(content => content.classList.remove('active'));
+            
+            // Tambahkan kelas active ke tab yang diklik dan kontennya
+            clickedTab.classList.add('active');
+            document.getElementById(tabId).classList.add('active');
+        }
+
+        // Fungsi untuk sistem login/register
+        let currentUser = null;
+
+        function openLoginModal() {
+            document.getElementById('loginModal').style.display = 'flex';
+        }
+
+        function closeLoginModal() {
+            document.getElementById('loginModal').style.display = 'none';
+        }
+
+        function openRegisterModal() {
+            document.getElementById('registerModal').style.display = 'flex';
+        }
+
+        function closeRegisterModal() {
+            document.getElementById('registerModal').style.display = 'none';
+        }
+
+        function login() {
+            const email = document.getElementById('loginEmail').value;
+            const password = document.getElementById('loginPassword').value;
+            
+            // Validasi sederhana
+            if (!email || !password) {
+                alert('Harap isi semua field');
+                return;
+            }
+            
+            // Simulasi login berhasil
+            currentUser = {
+                name: email.split('@')[0],
+                email: email
+            };
+            
+            // Update UI
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('authButtons').classList.add('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            
+            // Tutup modal
+            closeLoginModal();
+            
+            // Reset form
+            document.getElementById('loginForm').reset();
+            
+            alert('Login berhasil!');
+        }
+
+        function register() {
+            const name = document.getElementById('registerName').value;
+            const email = document.getElementById('registerEmail').value;
+            const password = document.getElementById('registerPassword').value;
+            const confirmPassword = document.getElementById('registerConfirmPassword').value;
+            
+            // Validasi
+            if (!name || !email || !password || !confirmPassword) {
+                alert('Harap isi semua field');
+                return;
+            }
+            
+            if (password !== confirmPassword) {
+                alert('Konfirmasi kata sandi tidak sesuai');
+                return;
+            }
+            
+            // Simulasi registrasi berhasil
+            currentUser = {
+                name: name,
+                email: email
+            };
+            
+            // Update UI
+            document.getElementById('userName').textContent = currentUser.name;
+            document.getElementById('userAvatar').textContent = currentUser.name.charAt(0).toUpperCase();
+            document.getElementById('authButtons').classList.add('hidden');
+            document.getElementById('userInfo').classList.remove('hidden');
+            
+            // Tutup modal
+            closeRegisterModal();
+            
+            // Reset form
+            document.getElementById('registerForm').reset();
+            
+            alert('Registrasi berhasil!');
+        }
+
+        function logout() {
+            currentUser = null;
+            document.getElementById('authButtons').classList.remove('hidden');
+            document.getElementById('userInfo').classList.add('hidden');
+            alert('Anda telah logout');
+        }
+
+        // Tutup modal ketika klik di luar konten modal
+        window.onclick = function(event) {
+            const loginModal = document.getElementById('loginModal');
+            const registerModal = document.getElementById('registerModal');
+            
+            if (event.target === loginModal) {
+                closeLoginModal();
+            }
+            
+            if (event.target === registerModal) {
+                closeRegisterModal();
+            }
+        }
+    </script>
+</body>
+</html>
